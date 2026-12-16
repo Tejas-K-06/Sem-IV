@@ -1,0 +1,300 @@
+% deep_inference_amd.tex
+% Loaded via \input{} from Assignment_3.tex
+% Deep Inference Analysis for AMD uProf profiling data
+
+This section provides a detailed analysis of the AMD profiling data,
+examining compute-bound behaviour, serial vs.\ parallel performance,
+and thread-level efficiency on the AMD Ryzen~9 6900HS (Zen~3+, Rembrandt).
+
+%---------- Workload Classification ----------
+\subsection{Workload Classification}
+
+Both AMD sample programs are \textbf{compute-bound} workloads:
+
+\begin{table}[H]
+  \centering
+  \caption{AMD Workload Classification}
+  \label{tab:amd_workload_class}
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lcl}
+    \toprule
+    \textbf{Program} & \textbf{CPU Util.} & \textbf{Classification} \\
+    \midrule
+    MatMul (inefficient)  & 99\% & Compute-bound (cache-stress) \\
+    Collatz Serial        & 99\% & Compute-bound (ALU-limited) \\
+    Collatz OMP (16 thr.) & 1528\% & Compute-bound (parallelised) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{MatMul: Compute-Bound with Cache-Stress Characteristics}
+
+The ``inefficient'' matrix multiply calls \texttt{classic\_multiply\_matrices()}
+three times (inside \texttt{inefficient\_multiply\_matrices()}), performing a total
+of $3 \times 500^3 = 375{,}000{,}000$ multiply-accumulate operations on
+$500 \times 500$ matrices. The TBP profile shows
+\texttt{classic\_multiply\_matrices()} consuming \textbf{1.948\,s out of 1.958\,s
+total} (99.5\% of CPU time).
+
+Key observations:
+\begin{itemize}
+  \item \textbf{99\% CPU utilisation} confirms the workload is not I/O or memory
+        throttled at the system level.
+  \item \textbf{Maximum RSS of only 4{,}716\,KB} --- the three
+        $500 \times 500$ \texttt{float} matrices occupy
+        $3 \times 500 \times 500 \times 4 = 3$\,MB, which fits within the
+        Ryzen~9's 4\,MiB aggregate L2 cache but exceeds the 32\,KB per-core L1D
+        by $\sim$94$\times$.
+  \item The \emph{classic} (i-j-k) loop order accesses \texttt{matrix\_b[k][j]}
+        with stride-500 in the innermost loop, causing L1D cache line evictions
+        on every column access --- the same cache-unfriendly pattern taught in class.
+  \item With 817 minor page faults and 0 major faults, all data fits in physical
+        memory; the bottleneck is the L1D$\to$L2 cache boundary, not virtual memory.
+\end{itemize}
+
+\subsubsection{Collatz: Compute-Bound with Branch-Heavy Tight Loop}
+
+The Collatz sequence computation is a purely arithmetic tight loop:
+
+\begin{lstlisting}[style=Cstyle, numbers=none]
+while (n != 1)
+    n = (n & 1) ? (3 * n + 1) : (n / 2);
+\end{lstlisting}
+
+This is ALU-intensive with a data-dependent branch: whether \texttt{n} is odd or
+even determines the next operation. On random inputs (integers 2 to 100{,}000{,}000),
+this branch is approximately 50\% taken, making it challenging for the branch
+predictor --- similar to bubble sort's comparison branch on the Mac.
+
+The serial Collatz run shows:
+\begin{itemize}
+  \item \textbf{23.85\,s user time} with 99\% CPU utilisation --- pure compute.
+  \item \textbf{RSS of only 1{,}364\,KB} --- the program uses negligible memory
+        (just loop variables), confirming it is entirely register/ALU-bound.
+  \item \texttt{collatz\_sequence\_count()} consumes \textbf{24.481\,s} of the
+        24.669\,s total CPU time (99.2\%) --- a single-function hotspot identical
+        in character to bubble sort on the Mac.
+\end{itemize}
+
+%---------- Serial vs Parallel ----------
+\subsection{Serial vs.\ Parallel Performance: Collatz OMP Analysis}
+
+The Collatz example provides a direct comparison between serial and
+OpenMP-parallelised execution of the same algorithm on the same hardware.
+
+\begin{table}[H]
+  \centering
+  \caption{Collatz Serial vs.\ OMP Performance}
+  \label{tab:collatz_serial_omp}
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Metric} & \textbf{Serial} & \textbf{OMP (16 threads)} \\
+    \midrule
+    Wall-Clock Time       & 23.86\,s    & 17.96\,s \\
+    User Time (CPU total) & 23.85\,s    & 273.97\,s \\
+    System Time           & 0.00\,s     & 0.66\,s \\
+    CPU Utilisation        & 99\%        & 1528\% \\
+    Speedup (wall-clock)   & 1$\times$   & \textbf{1.33$\times$} \\
+    Involuntary Ctx Switches & 408       & \textbf{19{,}469} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Wall-Clock Speedup of 1.33$\times$ with 16 Threads}
+
+The OMP version achieves a wall-clock speedup of only
+$23.86 / 17.96 = 1.33\times$ despite using 16 hardware threads across 8 cores.
+This is far below the theoretical $16\times$ speedup, and the reasons are
+instructive:
+
+\begin{enumerate}
+  \item \textbf{Thread-level CPU time distribution} from TBP shows each of the
+        16 threads consumed 3.53--3.70\,s of CPU time (well-balanced), totalling
+        56.49\,s aggregate CPU time across all threads.
+
+  \item \textbf{OMP scheduling overhead:} The
+        \texttt{\#pragma omp parallel for shared(maxCount, num)} directive uses
+        the default \emph{static} scheduling. However, the Collatz sequence length
+        varies dramatically across inputs (the maximum sequence has 949 steps while
+        most inputs have far fewer), creating \textbf{load imbalance} --- some
+        threads finish their chunk early while others process inputs with long
+        sequences.
+
+  \item \textbf{Shared variable contention:} The variables \texttt{maxCount} and
+        \texttt{num} are shared across all 16 threads with no explicit
+        synchronisation (a potential data race in the original code). In practice,
+        the compiler may insert implicit barriers or atomic operations that
+        serialise access, reducing parallel efficiency.
+
+  \item \textbf{19{,}469 involuntary context switches} (vs.\ 408 serial) confirm
+        heavy OS-level thread scheduling activity: 16 threads competing for
+        8 physical cores on a system with other background processes causes
+        frequent preemption.
+\end{enumerate}
+
+\subsubsection{CPU Time Inflation: 273.97\,s User Time}
+
+The OMP run reports 273.97\,s of total user CPU time --- \textbf{11.5$\times$ more}
+than the serial run's 23.85\,s. This is not wasted time; it represents the same
+computation distributed across 16 threads, each running on a separate core/thread.
+The total CPU time exceeds the serial time because:
+
+\begin{itemize}
+  \item Each SMT thread pair shares a single physical core's execution units,
+        causing resource contention (two threads compete for the same ALU, branch
+        predictor, and cache ports).
+  \item OMP runtime operations (thread synchronisation, barrier waits, work
+        distribution) consume additional CPU cycles not present in the serial
+        version.
+  \item The 0.66\,s of system time (vs.\ 0.00\,s serial) reflects kernel overhead
+        from managing 16 threads, scheduling, and memory mapping.
+\end{itemize}
+
+%---------- Thread Distribution ----------
+\subsection{Thread Distribution and Load Balancing}
+
+The TBP report for the OMP run provides per-thread CPU time for the 10 hottest
+threads:
+
+\begin{table}[H]
+  \centering
+  \caption{OMP Thread CPU Time Distribution (Top 10 of 16)}
+  \label{tab:omp_threads}
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lc}
+    \toprule
+    \textbf{Thread ID} & \textbf{CPU Time (s)} \\
+    \midrule
+    Thread-20945 & 3.702 \\
+    Thread-20946 & 3.685 \\
+    Thread-20940 & 3.678 \\
+    Thread-20939 & 3.626 \\
+    Thread-20936 & 3.613 \\
+    Thread-20938 & 3.570 \\
+    Thread-20947 & 3.556 \\
+    Thread-20941 & 3.534 \\
+    Thread-20944 & 3.529 \\
+    Thread-20934 & 3.528 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The thread times range from 3.528\,s to 3.702\,s --- a spread of only
+$3.702 - 3.528 = 0.174$\,s (4.7\% variation). This indicates
+\textbf{excellent load balancing}: OMP's static scheduling divided the
+100{,}000{,}000-iteration loop into roughly equal chunks, and the Collatz
+sequence workload is sufficiently uniform across the number range that
+each chunk takes approximately the same time.
+
+The total CPU time across the top 10 threads is $\sim$35.9\,s. Extrapolating
+to all 16 threads gives $\sim$56.5\,s, matching the TBP-reported total of
+56.49\,s. This confirms that all 16 threads were active and productive
+throughout the computation.
+
+%---------- AMD Microarchitecture ----------
+\subsection{AMD Ryzen 9 6900HS Microarchitecture Context}
+
+The profiling results reflect the Zen~3+ (Rembrandt) microarchitecture:
+
+\begin{table}[H]
+  \centering
+  \caption{Relevant AMD Ryzen 9 6900HS Specifications}
+  \label{tab:amd_specs}
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Feature} & \textbf{Specification} \\
+    \midrule
+    Architecture      & Zen 3+ (Rembrandt), x86\_64 \\
+    Cores / Threads   & 8 / 16 (SMT-2) \\
+    Boost Clock       & Up to 4.94\,GHz \\
+    Issue Width       & Up to 6 operations per cycle \\
+    Reorder Buffer    & 256 entries \\
+    L1D Cache         & 32\,KB per core, 8-way (8 instances) \\
+    L1I Cache         & 32\,KB per core, 8-way (8 instances) \\
+    L2 Cache          & 512\,KB per core (8 instances) \\
+    L3 Cache          & 16\,MB shared (1 instance) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Small L1D Forces More Cache Traffic for MatMul}
+
+The Ryzen~9's 32\,KB L1D cache is \textbf{4$\times$ smaller} than the M1's
+128\,KB L1D. For matrix multiplication with $500 \times 500$ float arrays (each
+row = 2\,KB), the classic i-j-k loop accesses column elements of
+\texttt{matrix\_b} with a 2{,}000-byte stride in the innermost loop. With a
+32\,KB L1D using 64-byte cache lines, only 16 rows of \texttt{matrix\_b} can be
+cached simultaneously --- each iteration of the inner \texttt{k}-loop likely
+evicts and reloads cache lines, driving heavy L1D$\to$L2 traffic.
+
+\subsubsection{SMT-2 Enables High Thread Count but Introduces Contention}
+
+The Ryzen~9's 2-way SMT allows 16 logical threads on 8 physical cores. For
+the Collatz OMP workload (purely ALU-bound), each SMT thread pair shares:
+
+\begin{itemize}
+  \item The same integer ALUs and branch predictor
+  \item The same 32\,KB L1D and 512\,KB L2 cache
+  \item The same reorder buffer (256 entries, partitioned between threads)
+\end{itemize}
+
+This explains why 16 threads achieve only $\sim$1.33$\times$ wall-clock speedup
+rather than the ideal 16$\times$: the physical execution resources are shared,
+and for a compute-bound workload like Collatz, two threads on the same core
+compete for the same ALU ports rather than finding complementary idle resources.
+
+%---------- Integrated Summary ----------
+\subsection{Integrated AMD Summary}
+
+\begin{table}[H]
+  \centering
+  \caption{Complete AMD Cross-Program Summary}
+  \label{tab:amd_cross}
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Metric} & \textbf{MatMul} & \textbf{Collatz Serial}
+        & \textbf{Collatz OMP} \\
+    \midrule
+    \multicolumn{4}{l}{\textit{TBP Hotspot}} \\
+    \quad Hottest Function & classic\_multiply 99.5\%
+        & collatz\_seq 99.2\% & collatz\_seq (16 thr.) \\
+    \quad CPU Time (total) & 1.958\,s & 24.669\,s & 56.490\,s \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Terminal Profiling}} \\
+    \quad Wall-Clock       & 1.95\,s  & 23.86\,s & 17.96\,s \\
+    \quad User Time        & 1.94\,s  & 23.85\,s & 273.97\,s \\
+    \quad CPU Utilisation   & 99\%     & 99\%     & 1528\% \\
+    \quad RSS              & 4{,}716\,KB & 1{,}364\,KB & 2{,}104\,KB \\
+    \quad Minor Faults     & 817      & 72       & 117 \\
+    \quad Invol.\ Ctx Sw.  & 32       & 408      & 19{,}469 \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Classification}} \\
+    \quad Workload Type    & Compute-bound & Compute-bound
+        & Compute-bound \\
+    \quad Primary Limiter  & Cache-stress  & ALU + branches
+        & Thread contention \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent Each AMD program highlights a \emph{different dimension} of
+compute-bound performance:
+\begin{itemize}
+  \item \textbf{MatMul} demonstrates the cost of \emph{cache-unfriendly access
+        patterns} --- the classic i-j-k loop order causes excessive L1D evictions
+        on the Ryzen~9's 32\,KB L1D cache.
+  \item \textbf{Collatz Serial} demonstrates a \emph{pure ALU-bound} workload
+        with data-dependent branching and negligible memory footprint.
+  \item \textbf{Collatz OMP} demonstrates the gap between \emph{theoretical and
+        practical parallelism}: 16 threads achieve only 1.33$\times$ speedup due
+        to SMT resource sharing, synchronisation overhead, and OS scheduling
+        pressure.
+\end{itemize}

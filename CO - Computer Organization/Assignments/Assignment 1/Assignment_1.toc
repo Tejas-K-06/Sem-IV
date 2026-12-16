@@ -1,0 +1,28 @@
+\contentsline {section}{\numberline {1}Aim}{3}{section.1}%
+\contentsline {section}{\numberline {2}Tools and Installation Steps}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Hardware and Software Environment}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Installing \texttt {perf}}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Configuring \texttt {perf} Privileges}{4}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Exploring \texttt {perf} Commands with \texttt {perf --help}}{4}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Listing All Supported Events}{5}{subsection.2.5}%
+\contentsline {section}{\numberline {3}Programs Used for Testing}{7}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Row-wise Naive Multiplication (\texttt {row.c})}{7}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Column-wise Naive Multiplication (\texttt {col.c})}{8}{subsection.3.2}%
+\contentsline {section}{\numberline {4}\texttt {perf} Tool: Overview}{9}{section.4}%
+\contentsline {section}{\numberline {5}Event Classification}{10}{section.5}%
+\contentsline {section}{\numberline {6}Software Events: Explanation (Division I)}{11}{section.6}%
+\contentsline {subsection}{\numberline {6.1}alignment-faults}{12}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}bpf-output}{13}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}cgroup-switches}{14}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}context-switches (alias: cs)}{15}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}cpu-clock}{16}{subsection.6.5}%
+\contentsline {subsection}{\numberline {6.6}cpu-migrations (alias: migrations)}{17}{subsection.6.6}%
+\contentsline {subsection}{\numberline {6.7}dummy}{18}{subsection.6.7}%
+\contentsline {subsection}{\numberline {6.8}emulation-faults}{19}{subsection.6.8}%
+\contentsline {subsection}{\numberline {6.9}major-faults}{20}{subsection.6.9}%
+\contentsline {subsection}{\numberline {6.10}minor-faults}{21}{subsection.6.10}%
+\contentsline {subsection}{\numberline {6.11}page-faults (alias: faults)}{22}{subsection.6.11}%
+\contentsline {subsection}{\numberline {6.12}task-clock}{23}{subsection.6.12}%
+\contentsline {section}{\numberline {7}Summary Table of Software Events}{24}{section.7}%
+\contentsline {section}{\numberline {8}Final Conclusion}{25}{section.8}%
+\contentsline {section}{References}{26}{section.8}%

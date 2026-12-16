@@ -1,0 +1,529 @@
+% This is the OFFICIAL TEMPLATE OF COEPTech UNI adapted for the Meditron Presentation
+% compile with XeLaTeX or LuaLaTeX
+\documentclass[dvipsnames,mathserif,aspectratio=169,10pt]{beamer}
+
+% ---------------------------------------------------------------------
+% 1. OFFICIAL TEMPLATE PREAMBLE & THEME
+% ---------------------------------------------------------------------
+
+\usetheme{Frankfurt}
+
+% Hiding standard navigation symbols to keep it clean
+\setbeamertemplate{navigation symbols}{}
+
+% Required Packages
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{ragged2e}
+\usepackage{booktabs} 
+\usepackage{pgfplots} 
+\pgfplotsset{compat=1.18}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% ---------------------------------------------------------------------
+% 2. CUSTOM FOOTER DEFINITION (The Fix)
+% ---------------------------------------------------------------------
+% This replaces the \logo command. It reserves 1cm of space at the bottom
+% for the logo and text, ensuring they never overlap with slide content.
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=4ex,dp=2ex,leftskip=1em,rightskip=1em]{white}%
+      % --- Left Side: Logo ---
+      % NOTE: Ensure the path to your logo file is correct
+      \raisebox{-0.5em}{\includegraphics[height=0.9cm,keepaspectratio]{Logos/COEP-Tech-Pune-Logo-3013335431.png}}% 
+      \hfill%
+      % --- Center: University Text ---
+      \begin{minipage}[b]{0.7\paperwidth}
+        \centering
+        \color{MidnightBlue} % Using a professional blue color for text
+        \textbf{\small COEP Technological University [COEP Tech]} \\
+        \tiny (A Unitary Public University of Government of Maharashtra)
+      \end{minipage}%
+      \hfill%
+      % --- Right Side: Page Number ---
+      \raisebox{0.2em}{\color{black}\bfseries\insertframenumber{}}%
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% RTL and formatting support from original template
+\makeatletter
+\newcommand{\RTListe}{\raggedleft\rightskip\leftm}
+\newcommand{\leftm}{\@totalleftmargin}
+\makeatother
+
+% Custom Frame Title
+\setbeamertemplate{frametitle}{
+  \vspace*{-1mm}
+  \nointerlineskip
+  \begin{beamercolorbox}[sep=0.3cm,ht=2.2em,wd=\paperwidth]{frametitle}
+      \vbox{}\vskip-2ex%
+      \strut\hskip1ex\insertframetitle\strut
+      \vskip-0.8ex%
+  \end{beamercolorbox}
+}
+
+% TOC Alignment
+\makeatletter
+\setbeamertemplate{subsection in toc}{
+  \leavevmode\rightskip=5ex%
+  \llap{\raise0.1ex\beamer@usesphere{subsection number projected}{bigsphere}\kern1ex}%
+  \inserttocsubsection\par%
+}
+\makeatother
+
+% Custom Itemize Bullets
+\setbeamertemplate{itemize item}{\scriptsize\raise1.25pt\hbox{\donotcoloroutermaths$\blacktriangleleft$}} 
+\defbeamertemplate{enumerate item}{square2}{
+  \LR{
+    \hbox{%
+    \usebeamerfont*{item projected}%
+    \usebeamercolor[bg]{item projected}%
+    \vrule width2.25ex height1.85ex depth.4ex%
+    \hskip-2.25ex%
+    \hbox to2.25ex{%
+      \hfil%
+      {\color{fg}\insertenumlabel}%
+      \hfil}%
+  }%
+}}
+\setbeamertemplate{enumerate item}[square2]
+
+% ---------------------------------------------------------------------
+% 3. PRESENTATION INFO
+% ---------------------------------------------------------------------
+\title[AI Meets Medicine]{AI Meets Medicine: Exploring Meditron-7B Beyond Healthcare}
+\subtitle{A Constraint-Aware Analysis of Domain Specialization on Consumer Hardware}
+\author[Tejas Kadam]{Tejas Kadam\\MIS: 612415074}
+\institute[COEP Tech]{
+  Dept. of Computer Science \& Engineering\\
+  COEP Technological University\\
+  \texttt{kadamtm24.comp@coeptech.ac.in}
+}
+\date{\today}
+
+\begin{document}
+
+% Title Slide
+\begin{frame}
+    \maketitle
+    \transfade[duration=0.2]
+\end{frame}
+
+% Table of Contents
+\begin{frame}{Outline}
+    \footnotesize \tableofcontents
+    \transfade[duration=0.2]
+\end{frame}
+
+% ---------------------------------------------------------------------
+% CONTENT: Abstract
+% ---------------------------------------------------------------------
+\section{Abstract}
+\begin{frame}{Abstract}
+    \textbf{Key Contributions:}
+    \begin{itemize}
+        \item Domain-specialized LLMs \cite{meditron} promise superior performance but evaluation is often disconnected from reality.
+        \item Study examines \textbf{Meditron-7B} under strict hardware constraints.
+        \item Clear trade-off observed: 52\% accuracy on clinical recall vs 0--20\% on mathematical reasoning \cite{gsm8k}.
+        \item Prompt engineering identified as \textbf{non-optional}.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \textbf{Critical Findings:}
+    \begin{itemize}
+        \item Chain-of-Thought prompting improves MedQA performance: $22\% \rightarrow 30\%$.
+        \item Domain overfitting and mode collapse are fundamental limitations.
+        \item Hardware constraints must be central to LLM evaluation frameworks.
+    \end{itemize}
+    \transfade[duration=0.2]
+\end{frame}
+
+% ---------------------------------------------------------------------
+% CONTENT: Introduction
+% ---------------------------------------------------------------------
+\section{Introduction}
+\begin{frame}{Introduction: The Healthcare AI Paradox}
+    \textbf{The Challenge:}
+    \begin{enumerate}
+        \item Medical decision-making requires both \textit{breadth} and \textit{depth} \cite{medpalm}.
+        \item Computational and privacy constraints necessitate edge deployment.
+        \item Domain-specialized models trade generalist capabilities for expertise.
+    \end{enumerate}
+    
+    \vspace{0.4cm}
+    \textbf{Research Questions:}
+    \begin{itemize}
+        \item[\textbf{RQ1:}] How does domain specialization affect performance across benchmarks?
+        \item[\textbf{RQ2:}] What is the impact of hardware constraints on accuracy?
+        \item[\textbf{RQ3:}] Can prompt engineering mitigate reasoning degradation?
+    \end{itemize}
+    \transfade[duration=0.2]
+\end{frame}
+
+\begin{frame}{Model Overview: Meditron-7B}
+    \textbf{Architecture:}
+    \begin{itemize}
+        \item Derived from Llama-2-7B decoder-only transformer \cite{llama2}.
+        \item 6.74B parameters across 32 layers.
+        \item 32 attention heads, 4096 hidden dimensions.
+        \item 2048-token context window.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \textbf{Training Corpus (See Table~\ref{tab:training}):}
+    \begin{table}[h]
+        \centering
+        \small
+        \begin{tabular}{clcc}
+            \toprule
+            \textbf{S.No.} & \textbf{Source} & \textbf{Tokens (B)} & \textbf{Percentage} \\
+            \midrule
+            1 & PubMed Papers & 42.0 & 87.3\% \\
+            2 & PubMed Abstracts & 5.5 & 11.4\% \\
+            3 & Clinical Guidelines & 0.1 & 0.2\% \\
+            4 & Replay (RedPajama) & 0.4 & 0.8\% \\
+            \midrule
+            & \textbf{Total} & \textbf{48.1} & \textbf{100\%} \\
+            \bottomrule
+        \end{tabular}
+        \caption{GAP-Replay Training Corpus Composition \cite{meditron}}
+        \label{tab:training}
+    \end{table}
+    \transfade[duration=0.2]
+\end{frame}
+
+% ---------------------------------------------------------------------
+% CONTENT: Methodology
+% ---------------------------------------------------------------------
+\section{Methodology}
+\begin{frame}{Experimental Setup: Hardware Constraints}
+    \textbf{Inference Environment (as detailed in Table~\ref{tab:hardware}):}
+    \begin{table}[h]
+        \centering
+        \footnotesize
+        \begin{tabular}{ll}
+            \toprule
+            \textbf{Component} & \textbf{Specification} \\
+            \midrule
+            Device & MacBook Air (M1, 2020) \\
+            SoC & Apple Silicon M1 (8-core CPU) \\
+            RAM & 8GB Unified Memory \\
+            Quantization & 4-bit integer (GGUF q4\_0) \\
+            Context Limit & 4096 tokens \\
+            Throughput & $\approx$14.5 tokens/sec \\
+            Latency (Zero-Shot) & 3--5 seconds/query \\
+            Latency (CoT) & 10--15 seconds/query \\
+            \bottomrule
+        \end{tabular}
+        \caption{Hardware Specifications}
+        \label{tab:hardware}
+    \end{table}
+    
+    \textbf{Key Design Principle:} Hardware limitations dictated methodology.
+    \transfade[duration=0.2]
+\end{frame}
+
+\begin{frame}{Benchmarking Strategy}
+    \textbf{Subset Sampling:}
+    \begin{itemize}
+        \item Sample size: $N = 50$ per benchmark.
+        \item 95\% confidence interval for binomial proportions (Eq.~\ref{eq:ci}):
+    \end{itemize}
+    
+    \begin{equation}
+        \text{CI} = \hat{p} \pm 1.96\sqrt{\frac{\hat{p}(1-\hat{p})}{N}} \approx \hat{p} \pm 14\%
+        \label{eq:ci}
+    \end{equation}
+    
+    \vspace{0.3cm}
+    \textbf{Prompting Strategies Tested:}
+    \begin{enumerate}
+        \item Zero-Shot Direct.
+        \item Few-Shot ($k=2$).
+        \item Chain-of-Thought (CoT).
+    \end{enumerate}
+    \transfade[duration=0.2]
+\end{frame}
+
+\begin{frame}{Answer Extraction Methodology}
+    \textbf{Challenge:} Extracting structured answers from free-form text.
+    
+    \vspace{0.3cm}
+    \textbf{Hierarchical Regex Parser:}
+    \begin{itemize}
+        \item Search for explicit "Answer: X" format.
+        \item Search for last occurrence of valid letter (A--D/E).
+        \item Mark extraction failures as incorrect.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \textbf{Results:}
+    \begin{itemize}
+        \item Extraction failure rate: 8--12\%.
+        \item Highlights brittleness of text-based evaluation.
+    \end{itemize}
+    \transfade[duration=0.2]
+\end{frame}
+
+% ---------------------------------------------------------------------
+% CONTENT: Results
+% ---------------------------------------------------------------------
+\section{Results}
+\begin{frame}{General Reasoning: Catastrophic Failure}
+    \textbf{GSM8K (Grade School Math) \cite{gsm8k}:}
+    \begin{itemize}
+        \item Zero-Shot accuracy: \textcolor{red}{\textbf{0.0\%}} (40\% extraction rate).
+        \item CoT accuracy: \textcolor{orange}{\textbf{20.0\%}} (65\% extraction rate).
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \textbf{Failure Mode Analysis:}
+    \begin{enumerate}
+        \item \textit{Hallucinated Medical Context:} ``Janet has 5 apples. Apples are high in fiber, recommended for diabetic patients...''
+        \item \textit{Arithmetic Drift:} Correct setup, wrong arithmetic.
+        \item \textit{Safety Refusal:} ``I cannot provide medical advice on apple consumption.''
+    \end{enumerate}
+    
+    \vspace{0.3cm}
+    \textbf{Interpretation:} Medical pretraining has overwritten arithmetic circuits.
+    \transfade[duration=0.2]
+\end{frame}
+
+\begin{frame}{HellaSwag: Mode Collapse}
+    \textbf{Commonsense Reasoning Results \cite{hellaswag}:}
+    \begin{itemize}
+        \item Temperature $T=0.0$: 20.0\% accuracy.
+        \item Temperature $T=0.6$: 25.0\% accuracy.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \textbf{Critical Observation - Mode Collapse:}
+    \begin{itemize}
+        \item At $T=0$: Model produced \textcolor{red}{\textbf{same answer (Option A)}} for 48/50 questions.
+        \item Classic failure mode when probability mass concentrates on single token.
+        \item Temperature $T>0$ partially recovers diversity.
+        \item Accuracy remains near random baseline (25\% for 4 options).
+    \end{itemize}
+    \transfade[duration=0.2]
+\end{frame}
+
+\begin{frame}{MMLU: Knowledge vs. Search Capacity}
+    \textbf{Multitask Language Understanding \cite{mmlu}:}
+    \begin{itemize}
+        \item Standard MMLU (4 options): \textbf{48.0\%} accuracy.
+        \item MMLU-Pro (10 options) \cite{mmlupro}: \textcolor{red}{\textbf{0.0\%}} accuracy.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \textbf{Analysis:}
+    \begin{itemize}
+        \item Complete failure on MMLU-Pro not due to knowledge gaps.
+        \item \textit{Combinatorial search failure}.
+        \item With 10 options, model must maintain coherent reasoning across larger hypothesis space.
+        \item Exceeds working memory capacity of 7B models.
+    \end{itemize}
+    \transfade[duration=0.2]
+\end{frame}
+
+\begin{frame}{Medical Benchmarks: Domain Strength}
+    \textbf{Performance Summary:}
+    \begin{itemize}
+        \item \textbf{MedMCQA (Clinical Recall) \cite{medmcqa}:}
+        \begin{itemize}
+            \item Zero-Shot: 48.0\%, Few-Shot: 52.0\%.
+            \item Official baseline: 59.2\% (only 7.2\% degradation).
+        \end{itemize}
+        
+        \item \textbf{PubMedQA (Biomedical Research):}
+        \begin{itemize}
+            \item Zero-Shot: 42.0\% ($T=0$).
+            \item 70\% answer bias toward ``No''.
+            \item Official: 74.4\%.
+        \end{itemize}
+        
+        \item \textbf{MedQA (USMLE-Style Clinical Reasoning):}
+        \begin{itemize}
+            \item Zero-Shot: 22.0\%.
+            \item CoT: \textcolor{green}{\textbf{30.0\%}}.
+            \item Official baseline: 47.9\%.
+        \end{itemize}
+    \end{itemize}
+    \transfade[duration=0.2]
+\end{frame}
+
+\begin{frame}{Chain-of-Thought Impact on MedQA}
+    \textbf{Relative Improvement from CoT (Eq.~\ref{eq:cot}):}
+    \begin{equation}
+        \Delta_{\text{CoT}} = \frac{A_{\text{CoT}} - A_{\text{ZS}}}{A_{\text{ZS}}} = \frac{30\% - 22\%}{22\%} \approx 36\%
+        \label{eq:cot}
+    \end{equation}
+    
+    \vspace{0.3cm}
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{axis}[
+                ybar,
+                bar width=1.2cm,
+                width=0.8\textwidth,
+                height=5cm,
+                ylabel={Accuracy (\%)},
+                xlabel={Prompting Strategy},
+                symbolic x coords={Zero-Shot, CoT, Official},
+                xtick=data,
+                ymin=0, ymax=55,
+                nodes near coords,
+                nodes near coords align={vertical},
+                legend pos=north west,
+                ]
+                \addplot coordinates {(Zero-Shot,22) (CoT,30) (Official,47.9)};
+                \legend{MedQA Performance}
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
+    
+    \transfade[duration=0.2]
+\end{frame}
+
+% ---------------------------------------------------------------------
+% CONTENT: Conclusion
+% ---------------------------------------------------------------------
+\section{Conclusion}
+\begin{frame}{Discussion: The Specialization Tax}
+    \textbf{``No Free Lunch'' Theorem Confirmed:}
+    \begin{itemize}
+        \item Medical gains come at cost of general reasoning \cite{llama2}.
+        \item GSM8K: 0--20\% represents 40--50\% drop from Llama-2 baseline.
+        \item Continued pretraining \textit{overwrites} neural circuits.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \textbf{Hardware Constraints as Non-Negotiable:}
+    \begin{itemize}
+        \item 7.2--17.9\% accuracy drop from official baselines.
+        \item Attributable to:
+        \begin{enumerate}
+            \item Quantization error (4-bit $\rightarrow$ $\pm0.5\%$ per layer $\times$ 32 layers).
+            \item Inference method differences.
+            \item Subset variance ($N=50$ introduces $\pm14\%$ CI).
+        \end{enumerate}
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \textbf{Prompt Engineering as Necessity:}
+    \begin{itemize}
+        \item CoT improved MedQA by 8\% (36\% relative gain per Eq.~\ref{eq:cot}).
+        \item Explicit reasoning scaffolding non-optional for small models.
+    \end{itemize}
+    \transfade[duration=0.2]
+\end{frame}
+
+\begin{frame}{Key Findings \& Limitations}
+    \textbf{Summary of Findings:}
+    \begin{itemize}
+        \item Hardware constraints matter: Quantization + CPU inference reduces accuracy 7--18\%.
+        \item Subset evaluation statistically valid: $N=50$ provides indicative evidence.
+        \item Prompt engineering non-optional: CoT recovers 36\% of lost performance.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \textbf{Limitations:}
+    \begin{itemize}
+        \item Statistical power limited with $N=50$.
+        \item Quantization effects cannot be isolated from domain effects.
+        \item Minor prompt wording changes cause $\pm5\%$ accuracy variations.
+        \item Results may differ on other ARM/x86 CPUs.
+    \end{itemize}
+    \transfade[duration=0.2]
+\end{frame}
+
+\begin{frame}{Practical Recommendations}
+    \textbf{Deployment Guidelines:}
+    \begin{enumerate}
+        \item Deploy Meditron \cite{meditron} for \textit{reference lookup}, not diagnosis.
+        \item Always use CoT prompting for clinical questions.
+        \item Verify outputs against clinical guidelines.
+        \item Implement answer extraction validation.
+    \end{enumerate}
+    
+    \vspace{0.4cm}
+    \textbf{Future Work:}
+    \begin{itemize}
+        \item Evaluate Meditron-70B on same hardware (requires model sharding).
+        \item Test instruction-tuned variants with RLHF.
+        \item Develop hybrid systems (Meditron + retrieval augmentation).
+        \item Conduct clinical validation studies with physicians.
+    \end{itemize}
+    \transfade[duration=0.2]
+\end{frame}
+
+% ---------------------------------------------------------------------
+% CONTENT: References
+% ---------------------------------------------------------------------
+\section{References}
+\begin{frame}[allowframebreaks]{References}
+    \footnotesize
+    \begin{thebibliography}{9}
+        \bibitem{meditron}
+        Z. Chen et al., 
+        ``Meditron-70b: Scaling medical pretraining for large language models,''
+        \textit{arXiv preprint arXiv:2311.16079}, 2023.
+        
+        \bibitem{medpalm}
+        K. Singhal et al.,
+        ``Large language models encode clinical knowledge,''
+        \textit{Nature}, vol. 620, pp. 172--180, 2023.
+        
+        \bibitem{llama2}
+        H. Touvron et al.,
+        ``Llama 2: Open foundation and fine-tuned chat models,''
+        \textit{arXiv preprint arXiv:2307.09288}, 2023.
+        
+        \bibitem{gsm8k}
+        K. Cobbe et al.,
+        ``Training verifiers to solve math word problems,''
+        \textit{arXiv preprint arXiv:2110.14168}, 2021.
+        
+        \bibitem{hellaswag}
+        R. Zellers et al.,
+        ``Hellaswag: Can a machine really finish your sentence?''
+        in \textit{Proc. ACL}, 2019, pp. 4791--4800.
+        
+        \bibitem{mmlu}
+        D. Hendrycks et al.,
+        ``Measuring massive multitask language understanding,''
+        in \textit{Proc. ICLR}, 2021.
+        
+        \bibitem{mmlupro}
+        Y. Wang et al.,
+        ``Mmlu-pro: A more robust and challenging multi-task language understanding benchmark,''
+        \textit{arXiv preprint arXiv:2406.01574}, 2024.
+        
+        \bibitem{medmcqa}
+        A. Pal et al.,
+        ``Medmcqa: A large-scale multi-subject multi-choice dataset for medical domain question answering,''
+        \textit{arXiv preprint arXiv:2203.14371}, 2022.
+        
+    \end{thebibliography}
+    \transfade[duration=0.2]
+\end{frame}
+
+% Thank You Slide
+\begin{frame}
+    \begin{center}
+        {\Huge Thank You!}
+        
+        \vspace{1cm}
+        {\Large Questions?}
+        
+        \vspace{1cm}
+        \texttt{kadamtm24.comp@coeptech.ac.in}
+    \end{center}
+    \transfade[duration=0.2]
+\end{frame}
+
+\end{document}

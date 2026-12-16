@@ -1,0 +1,85 @@
+\contentsline {section}{\numberline {1}Aim}{5}{section.1}%
+\contentsline {section}{\numberline {2}Tools and Installation Steps}{7}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Hardware and Software Environment}{7}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Compiling the Programs}{7}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Xcode Instruments Templates Used}{7}{subsection.2.3}%
+\contentsline {subsubsection}{\numberline {2.3.1}Time Profiler}{7}{subsubsection.2.3.1}%
+\contentsline {subsubsection}{\numberline {2.3.2}CPU Counters}{8}{subsubsection.2.3.2}%
+\contentsline {subsubsection}{\numberline {2.3.3}Terminal Profiling with \texttt {/usr/bin/time -l}}{8}{subsubsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.4}AMD Platform: Hardware, Software, and AMD uProf}{8}{subsection.2.4}%
+\contentsline {subsubsection}{\numberline {2.4.1}Setting Up AMD uProf}{9}{subsubsection.2.4.1}%
+\contentsline {subsubsection}{\numberline {2.4.2}Compiling AMD Sample Programs}{9}{subsubsection.2.4.2}%
+\contentsline {subsubsection}{\numberline {2.4.3}Profiling with AMDuProfCLI}{10}{subsubsection.2.4.3}%
+\contentsline {subsubsection}{\numberline {2.4.4}Terminal Profiling with \texttt {/usr/bin/time -v}}{10}{subsubsection.2.4.4}%
+\contentsline {section}{\numberline {3}Programs}{11}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Bubble Sort (\texttt {bubble\_sort.c})}{11}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Merge Sort (\texttt {merge\_sort.c})}{12}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Linked List Traversal (\texttt {linked\_list\_traversal.c})}{14}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Classic Matrix Multiply (\texttt {AMDTClassicMatMul.cpp}) --- AMD}{16}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Collatz Sequence -- OpenMP (\texttt {collatz-sequence-omp.c}) --- AMD}{18}{subsection.3.5}%
+\contentsline {section}{\numberline {4}Profiling Results -- Mac (Apple Silicon M1)}{20}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Baseline Execution}{20}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Time Profiler Results}{20}{subsection.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.1}Bubble Sort -- Time Profiler}{21}{subsubsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.2}Merge Sort -- Time Profiler}{22}{subsubsection.4.2.2}%
+\contentsline {subsubsection}{\numberline {4.2.3}Linked List Traversal -- Time Profiler}{23}{subsubsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.3}CPU Counter -- CPU Bottleneck Analysis}{23}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}CPU Counter -- L1D Miss Sampling}{25}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}CPU Counter -- Discarded Sampling (Branch Mispredictions)}{27}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}Memory and Resource Profiling (\texttt {/usr/bin/time -l})}{30}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Summary Tables}{32}{subsection.4.7}%
+\contentsline {section}{\numberline {5}Deep Inference Analysis -- Mac (Apple Silicon M1)}{34}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Workload Classification: Compute-Bound vs.\ Memory-Bound}{34}{subsection.5.1}%
+\contentsline {subsubsection}{\numberline {5.1.1}Bubble Sort: Compute-Bound with Branch Penalty}{34}{subsubsection.5.1.1}%
+\contentsline {subsubsection}{\numberline {5.1.2}Merge Sort: Compute-Efficient with Frontend Pressure}{34}{subsubsection.5.1.2}%
+\contentsline {subsubsection}{\numberline {5.1.3}Linked List: Memory-Bound (Instruction Processing Dominated)}{35}{subsubsection.5.1.3}%
+\contentsline {subsection}{\numberline {5.2}Branch Prediction Analysis}{35}{subsection.5.2}%
+\contentsline {subsubsection}{\numberline {5.2.1}Why Bubble Sort Mispredicts 1 Billion Branches}{35}{subsubsection.5.2.1}%
+\contentsline {subsubsection}{\numberline {5.2.2}Why Merge Sort Has 409$\times $ Fewer Mispredictions}{36}{subsubsection.5.2.2}%
+\contentsline {subsubsection}{\numberline {5.2.3}Why Linked List Has 47{,}100$\times $ Fewer Mispredictions}{36}{subsubsection.5.2.3}%
+\contentsline {subsection}{\numberline {5.3}Cache Hierarchy and TLB Analysis}{37}{subsection.5.3}%
+\contentsline {subsubsection}{\numberline {5.3.1}The TLB Miss Explosion in Linked List Traversal}{37}{subsubsection.5.3.1}%
+\contentsline {subsubsection}{\numberline {5.3.2}Bubble Sort's High L1D Cache Misses Despite Sequential Access}{37}{subsubsection.5.3.2}%
+\contentsline {subsubsection}{\numberline {5.3.3}Linked List's Per-Access Miss Rate is Catastrophic}{38}{subsubsection.5.3.3}%
+\contentsline {subsection}{\numberline {5.4}Memory Footprint and Page Fault Analysis}{38}{subsection.5.4}%
+\contentsline {subsubsection}{\numberline {5.4.1}Linked List's 12.7\,MB Footprint}{38}{subsubsection.5.4.1}%
+\contentsline {subsubsection}{\numberline {5.4.2}Both Sorting Programs Use $\sim $1.3\,MB}{39}{subsubsection.5.4.2}%
+\contentsline {subsubsection}{\numberline {5.4.3}Page Faults Are Minimal Across All Programs}{39}{subsubsection.5.4.3}%
+\contentsline {subsection}{\numberline {5.5}Instruction Retirement and IPC Analysis}{39}{subsection.5.5}%
+\contentsline {subsubsection}{\numberline {5.5.1}Bubble Sort Achieves Highest IPC (2.84)}{39}{subsubsection.5.5.1}%
+\contentsline {subsubsection}{\numberline {5.5.2}Merge Sort's IPC (2.44) Reflects Recursion Overhead}{40}{subsubsection.5.5.2}%
+\contentsline {subsubsection}{\numberline {5.5.3}Linked List's Low IPC (1.81) Proves Memory-Boundedness}{40}{subsubsection.5.5.3}%
+\contentsline {subsection}{\numberline {5.6}The Linked List Paradox: $O(N)$ Slower Than $O(N \log N)$}{40}{subsection.5.6}%
+\contentsline {subsubsection}{\numberline {5.6.1}Quantifying the Cache Tax}{41}{subsubsection.5.6.1}%
+\contentsline {subsubsection}{\numberline {5.6.2}The Prefetcher Makes the Difference}{41}{subsubsection.5.6.2}%
+\contentsline {subsubsection}{\numberline {5.6.3}TLB Confirmation}{41}{subsubsection.5.6.3}%
+\contentsline {subsection}{\numberline {5.7}Apple M1 Microarchitecture Context}{41}{subsection.5.7}%
+\contentsline {subsubsection}{\numberline {5.7.1}M1's Large L1D Benefits Bubble Sort}{42}{subsubsection.5.7.1}%
+\contentsline {subsubsection}{\numberline {5.7.2}M1's Deep OoO Engine Slightly Mitigates Linked List Stalls}{42}{subsubsection.5.7.2}%
+\contentsline {subsubsection}{\numberline {5.7.3}Unified Memory and Thermal Considerations}{42}{subsubsection.5.7.3}%
+\contentsline {subsection}{\numberline {5.8}Integrated Cross-Metric Summary}{43}{subsection.5.8}%
+\contentsline {section}{\numberline {6}Profiling Results -- AMD (Ryzen 9 6900HS)}{45}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Time-Based Profiling (TBP) Results}{45}{subsection.6.1}%
+\contentsline {subsubsection}{\numberline {6.1.1}MatMul -- TBP Hotspot Analysis}{45}{subsubsection.6.1.1}%
+\contentsline {subsubsection}{\numberline {6.1.2}Collatz Serial -- TBP Hotspot Analysis}{45}{subsubsection.6.1.2}%
+\contentsline {subsubsection}{\numberline {6.1.3}Collatz OMP (16 Threads) -- TBP Hotspot Analysis}{46}{subsubsection.6.1.3}%
+\contentsline {subsection}{\numberline {6.2}Terminal Profiling (\texttt {/usr/bin/time -v})}{46}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Summary Comparison Table}{48}{subsection.6.3}%
+\contentsline {section}{\numberline {7}Deep Inference Analysis -- AMD (Ryzen 9 6900HS)}{49}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Workload Classification}{49}{subsection.7.1}%
+\contentsline {subsubsection}{\numberline {7.1.1}MatMul: Compute-Bound with Cache-Stress Characteristics}{49}{subsubsection.7.1.1}%
+\contentsline {subsubsection}{\numberline {7.1.2}Collatz: Compute-Bound with Branch-Heavy Tight Loop}{49}{subsubsection.7.1.2}%
+\contentsline {subsection}{\numberline {7.2}Serial vs.\ Parallel Performance: Collatz OMP Analysis}{50}{subsection.7.2}%
+\contentsline {subsubsection}{\numberline {7.2.1}Wall-Clock Speedup of 1.33$\times $ with 16 Threads}{50}{subsubsection.7.2.1}%
+\contentsline {subsubsection}{\numberline {7.2.2}CPU Time Inflation: 273.97\,s User Time}{51}{subsubsection.7.2.2}%
+\contentsline {subsection}{\numberline {7.3}Thread Distribution and Load Balancing}{51}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}AMD Ryzen 9 6900HS Microarchitecture Context}{52}{subsection.7.4}%
+\contentsline {subsubsection}{\numberline {7.4.1}Small L1D Forces More Cache Traffic for MatMul}{53}{subsubsection.7.4.1}%
+\contentsline {subsubsection}{\numberline {7.4.2}SMT-2 Enables High Thread Count but Introduces Contention}{53}{subsubsection.7.4.2}%
+\contentsline {subsection}{\numberline {7.5}Integrated AMD Summary}{54}{subsection.7.5}%
+\contentsline {section}{\numberline {8}Methodological Differences: Mac vs.\ AMD}{55}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Why Xcode Instruments on Mac}{55}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Key Differences at a Glance}{56}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Why Different Programs Were Used}{56}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}What macOS \texttt {/usr/bin/time -l} Provides That Linux Does Not}{57}{subsection.8.4}%
+\contentsline {section}{\numberline {9}Conclusion}{58}{section.9}%

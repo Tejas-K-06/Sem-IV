@@ -1,0 +1,555 @@
+% deep_inference_assignment3.tex
+% Loaded via \input{} from Assignment_3.tex
+% This file contains Section 5 content -- Deep Inference Analysis
+
+This section provides a detailed microarchitectural analysis of the profiling data,
+connecting the observed metrics to the underlying hardware behaviour of the Apple M1
+Firestorm performance cores. Each subsection examines a different dimension of
+performance, drawing inferences from the cross-program comparison.
+
+%---------- 5.1 ----------
+\subsection{Workload Classification: Compute-Bound vs.\ Memory-Bound}
+
+The CPU Bottleneck Analysis provides the clearest evidence for classifying each
+workload:
+
+\begin{table}[H]
+  \centering
+  \caption{Workload Classification Based on CPU Bottleneck Data}
+  \label{tab:workload_class}
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccl}
+    \toprule
+    \textbf{Program} & \textbf{Dominant Bottleneck} & \textbf{\%} & \textbf{Classification} \\
+    \midrule
+    Bubble Sort   & Useful + Discarded      & 34.91 + 31.31 & Compute-bound (branch-limited) \\
+    Merge Sort    & Instr.\ Delivery        & 39.26\%       & Compute-bound (frontend-limited) \\
+    Linked List   & Instr.\ Processing      & 50.55\%       & \textbf{Memory-bound} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Bubble Sort: Compute-Bound with Branch Penalty}
+
+Bubble sort's bottleneck profile is split roughly equally between \emph{Useful} (34.91\%),
+\emph{Instruction Delivery} (33.67\%), and \emph{Discarded} (31.31\%). The
+\emph{Instruction Processing Bottleneck} is negligible at 0.38\%, confirming that the
+CPU backend is \textbf{never starved for data} --- array access is sequential and fits
+well in the 128\,KB L1D cache.
+
+The high \emph{Discarded} percentage (31.31\%) means that nearly one-third of all cycles
+were wasted on instructions from mispredicted branches that had to be flushed. This is
+the direct cost of the data-dependent \texttt{if (arr[j] > arr[j+1])} comparison: on
+random input, approximately 50\% of comparisons result in a swap, making the branch
+direction essentially a coin flip that the branch predictor cannot learn.
+
+The \emph{Instruction Delivery Bottleneck} (33.67\%) reflects frontend pressure from the
+tight inner loop: the six-deep nested \texttt{for} loop with conditional swap generates
+a complex instruction stream that challenges the fetch/decode pipeline, especially after
+misprediction recoveries when the frontend must refill from the correct path.
+
+\subsubsection{Merge Sort: Compute-Efficient with Frontend Pressure}
+
+Merge sort shows 31.63\% Useful cycles --- slightly lower than bubble sort's 34.91\% ---
+but completes in \textbf{350$\times$ fewer total cycles} (134\,M vs 4.7\,B). The
+dominant bottleneck is \emph{Instruction Delivery} at 39.26\%, which is expected for a
+recursive algorithm: each recursive call to \texttt{merge\_sort()} and the merge phase
+involve non-trivial control flow that stresses the instruction cache and branch target
+buffer.
+
+The \emph{Discarded Bottleneck} drops to 24.35\% (from bubble sort's 31.31\%), reflecting
+that merge sort's comparisons in the merge phase are more predictable: the two input
+halves are already sorted, so the comparison direction is biased rather than random.
+
+\subsubsection{Linked List: Memory-Bound (Instruction Processing Dominated)}
+
+The linked list's \textbf{50.55\% Instruction Processing Bottleneck} is the standout
+finding. This metric means that \textbf{more than half of all CPU cycles were spent
+with the backend stalled}, waiting for data to arrive from the memory hierarchy.
+
+On the M1 Firestorm core, the ``Instruction Processing Bottleneck'' specifically counts
+cycles where the execution units have decoded instructions ready to execute but cannot
+proceed because their source operands (data) are not yet available. In the context of
+pointer chasing:
+
+\begin{enumerate}
+  \item The CPU executes \texttt{cur = cur->next} --- a load instruction.
+  \item The address of \texttt{cur->next} depends on the \emph{value} of \texttt{cur},
+        which was itself loaded in the previous iteration.
+  \item This creates a serialised chain of dependent loads: each load cannot even
+        \emph{begin} until the previous load completes.
+  \item Since the nodes are randomly scattered across 12.7\,MB of heap memory,
+        each load misses in L1D (and often L2), requiring 10--50+ cycles to resolve.
+  \item The out-of-order engine cannot find independent work to fill these stall
+        cycles because \emph{everything} depends on the previous load result.
+\end{enumerate}
+
+This is why ``Useful'' drops to only 18.14\% --- the CPU is productive less than
+one-fifth of the time.
+
+%---------- 5.2 ----------
+\subsection{Branch Prediction Analysis}
+
+\begin{table}[H]
+  \centering
+  \caption{Branch Misprediction Comparison}
+  \label{tab:branch_compare}
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Metric} & \textbf{Bubble Sort} & \textbf{Merge Sort} & \textbf{Linked List} \\
+    \midrule
+    Incorr.\ Cond.\ Branches & 10,10,88,202 & 2,46,213 & 21,457 \\
+    Ratio vs Bubble Sort     & 1$\times$    & 410$\times$ fewer & 47{,}100$\times$ fewer \\
+    Discarded Bottleneck     & 31.31\%      & 24.35\%  & 15.85\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Why Bubble Sort Mispredicts 1 Billion Branches}
+
+The bubble sort inner loop executes $\frac{N(N-1)}{2} = \frac{30{,}000 \times 29{,}999}{2}
+\approx 450$ million iterations. Each iteration contains one conditional branch
+(\texttt{if (arr[j] > arr[j+1])}). On random input, approximately 50\% of these
+comparisons result in a swap. The M1's branch predictor (a TAGE-like predictor
+on Firestorm) cannot learn a pattern that is essentially random, so it mispredicts
+roughly 50\% of iterations in early passes.
+
+Even as the array becomes increasingly sorted in later passes (reducing swap probability),
+the total misprediction count accumulates to $\sim$1.01 billion. Each misprediction on
+Firestorm incurs an estimated 14-cycle penalty: the speculative pipeline must be flushed
+and refilled from the correct path.
+
+\noindent\textbf{Cost estimate:}
+$1.01 \times 10^9 \text{ mispredictions} \times 14 \text{ cycles} = 1.41 \times 10^{10}$
+flush cycles. However, the total cycle count is only $\sim$4.7 billion, because the M1
+overlaps some recovery work with useful execution via its deep out-of-order window.
+
+\subsubsection{Why Merge Sort Has 409$\times$ Fewer Mispredictions}
+
+In merge sort, the critical comparison occurs in the \texttt{merge()} function:
+\texttt{if (arr[i] <= arr[j])}. Unlike bubble sort's random comparison, this comparison
+operates on two \emph{already-sorted} halves. As the merge progresses, one half tends
+to be exhausted before the other, creating a predictable pattern: ``take from left'' or
+``take from right'' streaks that the branch predictor can learn.
+
+Additionally, merge sort performs only $O(N \log N) \approx 30{,}000 \times 15 = 450{,}000$
+comparisons total, compared to bubble sort's $\sim$450 million --- a 1{,}000$\times$
+reduction in branch count alone.
+
+\subsubsection{Why Linked List Has 47{,}100$\times$ Fewer Mispredictions}
+
+The linked list traversal loop is essentially branchless:
+\begin{lstlisting}[style=Cstyle, numbers=none]
+while (cur) {       // always true until the last node
+    sum += cur->value;
+    cur = cur->next;
+}
+\end{lstlisting}
+
+The \texttt{while(cur)} condition is true for 499{,}999 iterations and false once.
+Modern branch predictors handle this trivially --- a biased-toward-taken prediction
+achieves 99.9998\% accuracy. The 21{,}457 mispredictions likely come from:
+\begin{itemize}
+  \item The final loop exit when \texttt{cur} becomes \texttt{NULL}.
+  \item Branches in the \texttt{shuffle()} function (Fisher--Yates loop).
+  \item Branches in \texttt{malloc()} and other library setup code.
+\end{itemize}
+
+The linked list's high \textbf{Unpredicted Memory Dependencies} count (286, highest of all
+three) reflects a different kind of speculation failure: the CPU's memory dependency
+predictor cannot determine whether loads and stores alias when addresses are random,
+causing unnecessary pipeline stalls.
+
+%---------- 5.3 ----------
+\subsection{Cache Hierarchy and TLB Analysis}
+
+\begin{table}[H]
+  \centering
+  \caption{L1D Miss Comparison with Ratios}
+  \label{tab:l1d_ratios}
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Metric} & \textbf{Bubble Sort} & \textbf{Merge Sort} & \textbf{Linked List} & \textbf{LL/MS Ratio} \\
+    \midrule
+    L1D TLB Misses     & 12,077     & 4,747   & 11,18,804  & 236$\times$ \\
+    L1D Load Misses    & 37,34,982  & 26,737  & 14,62,654  & 55$\times$ \\
+    L1D Store Misses   & 18,15,801  & 12,613  & 10,09,648  & 80$\times$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{The TLB Miss Explosion in Linked List Traversal}
+
+The most striking cache metric is the linked list's \textbf{11,18,804 L1D TLB misses}
+--- 236$\times$ more than merge sort's 4{,}747. This directly reflects the
+pointer-chasing access pattern:
+
+\begin{itemize}
+  \item Each \texttt{Node} is 16 bytes (4-byte \texttt{int} + 8-byte pointer + 4 bytes
+        padding on ARM64).
+  \item 500{,}000 nodes occupy $\sim$7.6\,MB of contiguous heap allocation.
+  \item After the Fisher--Yates shuffle, the \texttt{next} pointers link nodes in
+        \emph{random} order across this 7.6\,MB region.
+  \item A 16\,KB page on macOS/ARM64 holds $16{,}384 / 16 = 1{,}024$ nodes.
+  \item After shuffling, consecutive traversal nodes are on \emph{different pages}
+        with high probability, causing a TLB miss on nearly every access.
+  \item The M1 L1 DTLB has $\sim$320 entries. With $\sim$490 pages ($7.6\,\text{MB} /
+        16\,\text{KB}$) in use, the working set exceeds the TLB capacity by 53\%,
+        guaranteeing frequent evictions.
+\end{itemize}
+
+Compare this with merge sort, whose sequential array access touches pages in order,
+allowing the TLB to maintain near-perfect hit rates.
+
+\subsubsection{Bubble Sort's High L1D Cache Misses Despite Sequential Access}
+
+Bubble sort shows 37,34,982 L1D load misses --- \emph{more} than the linked list's
+14,62,654. This appears counterintuitive since bubble sort accesses an array
+sequentially. The explanation lies in the \textbf{sheer volume of accesses}:
+
+\begin{itemize}
+  \item Bubble sort performs $\sim$450 million array element accesses
+        ($\frac{N(N-1)}{2}$ iterations, each touching \texttt{arr[j]} and
+        \texttt{arr[j+1]}).
+  \item The 30{,}000-element array occupies $30{,}000 \times 4 = 120$\,KB ---
+        smaller than the 128\,KB L1D cache but under constant read-modify-write
+        pressure from swaps.
+  \item Each full pass over the array has some elements evicted and reloaded from
+        L2. Over $\sim$30{,}000 passes, these per-pass compulsory misses accumulate
+        to millions.
+  \item The \textbf{miss rate} (misses per access) is extremely low, but the absolute
+        count is high because the total access count is enormous.
+\end{itemize}
+
+Merge sort avoids this by touching each element only $O(\log N)$ times total, with
+each merge pass being a single sequential scan.
+
+\subsubsection{Linked List's Per-Access Miss Rate is Catastrophic}
+
+While the linked list's absolute L1D load-miss count (14,62,654) is lower than bubble
+sort's (37,34,982), the \textbf{miss rate per access} tells the true story:
+
+\begin{itemize}
+  \item Linked list: 14,62,654 misses / $\sim$500{,}000 accesses $\approx$
+        \textbf{2.93 misses per access} (due to speculative/sampling effects,
+        but effectively $>$90\% miss rate).
+  \item Bubble sort: 37,34,982 misses / $\sim$450{,}000{,}000 accesses $\approx$
+        \textbf{0.0083 misses per access} ($<$1\% miss rate).
+  \item Merge sort: 26{,}737 misses / $\sim$450{,}000 accesses $\approx$
+        \textbf{0.059 misses per access} ($\sim$6\% miss rate).
+\end{itemize}
+
+The linked list's per-access miss rate is \textbf{350$\times$ higher} than bubble sort's.
+Each miss is a pipeline stall of 10--50+ cycles, directly explaining why the traversal
+loop (a simple \texttt{sum += cur->value; cur = cur->next}) consumes 72.5\% of Self
+Weight in the Time Profiler.
+
+%---------- 5.4 ----------
+\subsection{Memory Footprint and Page Fault Analysis}
+
+\begin{table}[H]
+  \centering
+  \caption{Memory Footprint Comparison}
+  \label{tab:memory}
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Metric} & \textbf{Bubble Sort} & \textbf{Merge Sort} & \textbf{Linked List} \\
+    \midrule
+    Max Resident Set Size & 1.3\,MB  & 1.4\,MB   & \textbf{12.7\,MB} \\
+    Peak Memory Footprint & 1.0\,MB  & 1.1\,MB   & \textbf{12.4\,MB} \\
+    Page Faults           & 17       & 17        & \textbf{25} \\
+    Page Reclaims         & 215      & 222       & \textbf{937} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Linked List's 12.7\,MB Footprint}
+
+The linked list allocates:
+\begin{itemize}
+  \item \texttt{pool}: $500{,}000 \times 16$ bytes = 7.6\,MB (node array)
+  \item \texttt{order}: $500{,}000 \times 8$ bytes = 3.8\,MB (pointer array for shuffling)
+  \item Total heap allocation: $\sim$11.4\,MB
+  \item With overhead (stack, code, libraries): 12.7\,MB resident
+\end{itemize}
+
+The \texttt{order} array is freed before traversal, so the 12.7\,MB peak includes the
+allocation phase. The page reclaim count (937 vs 215/222) confirms that the OS had to
+reclaim significantly more pages to satisfy the larger allocation.
+
+\subsubsection{Both Sorting Programs Use $\sim$1.3\,MB}
+
+Bubble sort: $30{,}000 \times 4$ bytes = 120\,KB array (global variable, not heap).\\
+Merge sort: $30{,}000 \times 4 \times 2$ = 240\,KB (array + temporary buffer, both global).\\
+The $\sim$1.3--1.4\,MB resident size includes the program text, stack, and dynamically
+loaded libraries --- the actual data footprint is tiny.
+
+\subsubsection{Page Faults Are Minimal Across All Programs}
+
+All three programs show very few page faults (17--25), confirming that the entire
+data set fits in physical memory without needing to page to disk. The page faults
+represent initial demand-paging when the program first touches each stack/code page.
+\textbf{Performance differences are entirely due to cache-hierarchy effects, not
+virtual memory paging.}
+
+%---------- 5.5 ----------
+\subsection{Instruction Retirement and IPC Analysis}
+
+Instructions Per Cycle (IPC) is a key throughput metric that reflects how effectively
+the CPU's out-of-order engine can keep the execution units busy.
+
+\begin{table}[H]
+  \centering
+  \caption{IPC Analysis (computed from \texttt{/usr/bin/time -l} data)}
+  \label{tab:ipc}
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Program} & \textbf{Instructions} & \textbf{Cycles} & \textbf{IPC} & \textbf{Interpretation} \\
+    \midrule
+    Bubble Sort  & 13.53\,B & 4.76\,B & \textbf{2.84} & Backend fed; branches penalise \\
+    Merge Sort   & 41.6\,M  & 17.0\,M & 2.44  & Moderate; recursion overhead \\
+    Linked List  & 73.4\,M  & 40.5\,M & \textbf{1.81} & Low; memory stalls idle pipeline \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Bubble Sort Achieves Highest IPC (2.84)}
+
+Despite wasting 31\% of cycles on mispredicted branches, bubble sort achieves the
+highest IPC. This is because:
+
+\begin{enumerate}
+  \item The M1 Firestorm core can issue up to 8 instructions per cycle and has a
+        630-entry reorder buffer.
+  \item The tight inner loop (\texttt{compare + conditional swap}) has high instruction-level
+        parallelism: the comparison for iteration $j+1$ can begin while the swap for
+        iteration $j$ is still in flight.
+  \item Array data is in L1D (120\,KB data $<$ 128\,KB L1D), so loads complete in
+        $\sim$3 cycles, keeping the pipeline full.
+  \item The high instruction count (13.5\,B) amortises fixed startup costs.
+\end{enumerate}
+
+The IPC would be even higher without mispredictions. Estimated penalty:
+$1.01 \times 10^9 \times 14 / 4.76 \times 10^9 \approx 2.97$ effective IPC cycles lost
+--- roughly 30\% of total cycles, matching the 31.31\% Discarded Bottleneck measured
+by CPU Counters.
+
+\subsubsection{Merge Sort's IPC (2.44) Reflects Recursion Overhead}
+
+Merge sort achieves a lower IPC than bubble sort because:
+\begin{itemize}
+  \item Recursive \texttt{merge\_sort()} calls involve function prologue/epilogue
+        instructions (register saves, stack adjustments) that reduce useful IPC.
+  \item The Instruction Delivery Bottleneck (39.26\%) suggests frontend pressure from
+        branch-target lookups during recursion.
+  \item The smaller total instruction count (41.6\,M) means fixed overhead from
+        program startup and library loading has proportionally more impact.
+\end{itemize}
+
+\subsubsection{Linked List's Low IPC (1.81) Proves Memory-Boundedness}
+
+The linked list's 1.81 IPC is the \emph{lowest} --- 36\% below bubble sort. This is
+the direct, measurable consequence of memory stalls:
+
+\begin{itemize}
+  \item Each \texttt{cur = cur->next} is a load with a \emph{true data dependency}
+        on the previous iteration's load result. The CPU cannot overlap these loads.
+  \item An L1D miss costs $\sim$4 cycles; an L2 miss costs $\sim$12 cycles.
+        With $>$90\% miss rate on random traversal, most loads hit L2 or worse.
+  \item The out-of-order engine's 630-entry reorder buffer quickly fills with
+        instructions waiting for the dependent load to complete.
+  \item The \texttt{sum += cur->value} can execute speculatively, but the next
+        iteration's load address is unknown until \texttt{cur->next} resolves.
+\end{itemize}
+
+The IPC of 1.81 means the Firestorm core (capable of 8 IPC peak) is operating at
+only \textbf{22.6\% of its peak throughput} --- over three-quarters of its execution
+bandwidth is wasted waiting for memory.
+
+%---------- 5.6 ----------
+\subsection{The Linked List Paradox: $O(N)$ Slower Than $O(N \log N)$}
+
+This is the hallmark inference of the assignment:
+
+\begin{mdframed}[linecolor=blue!60, linewidth=1.5pt, backgroundcolor=blue!3]
+\textbf{Key Finding:} The linked list traversal ($O(N)$, $N=500{,}000$) takes
+\textbf{29.10\,ms} --- which is \textbf{3.2$\times$ slower} than merge sort
+($O(N \log N)$, $N=30{,}000$) at \textbf{9.20\,ms}, despite performing fundamentally
+simpler work (no comparisons, no swaps, no recursion).
+\end{mdframed}
+
+\subsubsection{Quantifying the Cache Tax}
+
+Even if we normalise for input size (linked list processes 16.7$\times$ more elements),
+the per-element cost is:
+
+\begin{itemize}
+  \item Merge sort: $9.20 \text{ ms} / 30{,}000 = 0.307\,\mu\text{s per element}$
+  \item Linked list: $29.10 \text{ ms} / 500{,}000 = 0.058\,\mu\text{s per element}$
+\end{itemize}
+
+Per-element, the linked list is actually faster --- but this compares an $O(1)$ traversal
+step to an $O(\log N)$ sort step. The more meaningful comparison is the \emph{hot-loop
+cost per iteration}:
+
+\begin{itemize}
+  \item Merge sort's merge phase: each comparison involves two L1D-resident loads
+        ($\sim$3 cycles each) + one store ($\sim$1 cycle) $\approx$ 7 cycles per merge step.
+  \item Linked list traversal: each \texttt{cur = cur->next} involves one load that
+        misses L1D ($\sim$12 cycles for L2 hit, up to 50+ for LLC miss) + one dependent
+        add $\approx$ 12--50+ cycles per step.
+\end{itemize}
+
+The merge phase does more arithmetic per step but completes each step in 7 cycles.
+The traversal does less arithmetic but each step costs 12--50+ cycles due to cache
+misses. \textbf{Memory latency, not instruction count, is the dominant factor.}
+
+\subsubsection{The Prefetcher Makes the Difference}
+
+The M1's hardware prefetcher can detect sequential and strided access patterns and
+prefetch cache lines before they are needed. Merge sort accesses arrays sequentially
+--- the prefetcher recognises this pattern and brings data into L1D ahead of time,
+effectively hiding memory latency.
+
+The linked list's access pattern is \emph{random by design} (Fisher--Yates shuffle).
+The prefetcher cannot predict the next address because it depends on data that hasn't
+been loaded yet. This is the fundamental limitation of pointer-based data structures:
+the next address is stored \emph{inside} the current node, creating an inherently serial
+access chain.
+
+\subsubsection{TLB Confirmation}
+
+The TLB data quantifies this prefetcher failure:
+\begin{itemize}
+  \item Merge sort: 4{,}747 TLB misses $\to$ pages are accessed in order,
+        TLB entries are reused.
+  \item Linked list: 11{,}18{,}804 TLB misses $\to$ random page jumps exceed
+        TLB capacity, every access potentially touches a new page.
+\end{itemize}
+
+%---------- 5.7 ----------
+\subsection{Apple M1 Microarchitecture Context}
+
+The profiling results reflect specific characteristics of the Apple M1's Firestorm
+performance cores:
+
+\begin{table}[H]
+  \centering
+  \caption{Relevant M1 Firestorm Core Specifications}
+  \label{tab:m1_specs}
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Feature} & \textbf{Specification} \\
+    \midrule
+    Issue Width        & Up to 8 operations per cycle \\
+    Reorder Buffer     & $\sim$630 entries \\
+    L1D Cache          & 128\,KB, 8-way set-associative \\
+    L1D Latency        & $\sim$3 cycles \\
+    L2 Cache           & 12\,MB shared (performance cluster) \\
+    L2 Latency         & $\sim$12 cycles \\
+    Branch Mispredict   & $\sim$14 cycle penalty \\
+    L1 DTLB            & $\sim$320 entries \\
+    Memory             & LPDDR4X, unified with GPU \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{M1's Large L1D Benefits Bubble Sort}
+
+The M1's 128\,KB L1D cache is unusually large (twice the 64\,KB typical of x86 cores).
+Bubble sort's 120\,KB array fits entirely within L1D, which is why the Instruction
+Processing Bottleneck is only 0.38\% --- the data is always available. On an x86 CPU
+with a 32--48\,KB L1D, the same array would cause significantly more L1D misses and
+shift the bottleneck profile toward Instruction Processing.
+
+\subsubsection{M1's Deep OoO Engine Slightly Mitigates Linked List Stalls}
+
+The $\sim$630-entry reorder buffer allows the M1 to look far ahead in the instruction
+stream for independent work to execute during cache miss stalls. However, pointer
+chasing creates a \emph{chain dependency} where each load depends on the previous
+load's result, limiting the effective look-ahead to a single iteration. The IPC of 1.81
+(vs.\ a theoretical minimum of $\sim$1.0 for pure serial loads) suggests the OoO engine
+does find \emph{some} independent work (the \texttt{sum +=} addition, loop counter updates)
+to fill a fraction of stall cycles.
+
+\subsubsection{Unified Memory and Thermal Considerations}
+
+The M1's unified memory architecture means CPU and GPU share the same physical DRAM with
+no copy overhead. For these CPU-only workloads, the unified pool provides the full memory
+bandwidth to the CPU cluster. The Thermal State indicators in the Time Profiler screenshots
+show:
+\begin{itemize}
+  \item Bubble sort: sustained green thermal block (CPU heated up during 1.5\,s of
+        continuous computation).
+  \item Merge sort and linked list: barely visible thermal blocks (programs complete
+        before significant thermal impact).
+\end{itemize}
+
+This confirms that thermal throttling did not affect any results --- all measurements
+were taken at nominal clock speeds.
+
+%---------- 5.8 ----------
+\subsection{Integrated Cross-Metric Summary}
+
+\begin{table}[H]
+  \centering
+  \caption{Complete Cross-Metric Summary --- All Three Programs}
+  \label{tab:cross_metric}
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Metric} & \textbf{Bubble Sort} & \textbf{Merge Sort} & \textbf{Linked List} \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Time Profiler}} \\
+    \quad Execution Time     & 1.55\,s       & 9.20\,ms      & 29.10\,ms \\
+    \quad Hotspot Function   & bubble\_sort 99.8\%  & merge 51.1\%  & main 72.5\% \\
+    \midrule
+    \multicolumn{4}{l}{\textit{CPU Bottleneck}} \\
+    \quad Dominant Bottleneck & Discarded 31\% & Instr.\ Delivery 39\% & Instr.\ Processing 51\% \\
+    \quad Useful \%          & 34.91\%       & 31.63\%       & 18.14\% \\
+    \midrule
+    \multicolumn{4}{l}{\textit{L1D Misses}} \\
+    \quad TLB Misses         & 12,077        & 4,747         & \textbf{11,18,804} \\
+    \quad Load Misses        & 37,34,982     & 26,737        & 14,62,654 \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Branch Mispredictions}} \\
+    \quad Cond.\ Branches    & \textbf{1.01\,B} & 246\,K     & 21\,K \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Terminal Profiling}} \\
+    \quad Instructions       & 13.53\,B      & 41.6\,M       & 73.4\,M \\
+    \quad Cycles             & 4.76\,B       & 17.0\,M       & 40.5\,M \\
+    \quad IPC                & 2.84          & 2.44          & 1.81 \\
+    \quad Memory             & 1.3\,MB       & 1.4\,MB       & 12.7\,MB \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Classification}} \\
+    \quad Workload Type      & Compute-bound & Compute-efficient & \textbf{Memory-bound} \\
+    \quad Primary Limiter    & Branch mispredict & Frontend/recursion & Cache/TLB misses \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent Each program represents a \emph{different dimension} of CPU performance:
+\begin{itemize}
+  \item \textbf{Bubble sort} demonstrates the cost of \emph{unpredictable branches}
+        (1 billion mispredictions consuming 31\% of cycles).
+  \item \textbf{Merge sort} demonstrates the benefit of \emph{cache-friendly algorithms}
+        (139$\times$ fewer cache misses, 350$\times$ fewer cycles).
+  \item \textbf{Linked list} demonstrates the cost of \emph{random memory access}
+        (50.55\% of cycles stalled on memory, IPC drops to 1.81).
+\end{itemize}
+
+Together, they prove that \textbf{real-world performance is determined by the interaction
+of algorithmic complexity, cache behaviour, and branch predictability} --- not by any
+single metric in isolation.

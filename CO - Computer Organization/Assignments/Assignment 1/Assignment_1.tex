@@ -1,0 +1,917 @@
+\documentclass[12pt,a4paper]{article}
+
+%---------- PACKAGES ----------
+\usepackage[a4paper, top=1in, bottom=1in, left=1in, right=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{etoolbox}
+\usepackage{tocloft}
+\usepackage{amsmath}
+
+%---------- HEADER / FOOTER ----------
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt}
+\rhead{\small Computer Organization -- Assignment 1}
+\lhead{\small Tejas Kadam \textbar\ MIS: 612415074}
+\cfoot{\thepage}
+
+%---------- COLOURS ----------
+\definecolor{codebg}{rgb}{0.96,0.96,0.96}
+\definecolor{codegreen}{rgb}{0,0.55,0}
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codepurple}{rgb}{0.50,0,0.75}
+\definecolor{codeblue}{rgb}{0,0,0.75}
+\definecolor{codered}{rgb}{0.75,0,0}
+
+%---------- LISTINGS STYLES ----------
+\lstdefinestyle{Cstyle}{
+  language=C,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries\color{codeblue},
+  commentstyle=\itshape\color{codegreen},
+  stringstyle=\color{codered},
+  numberstyle=\tiny\color{codegray},
+  numbers=left,
+  stepnumber=1,
+  numbersep=8pt,
+  frame=single,
+  framerule=0.5pt,
+  rulecolor=\color{gray!60},
+  breaklines=true,
+  breakatwhitespace=false,
+  keepspaces=true,
+  columns=flexible,
+  showstringspaces=false,
+  captionpos=b,
+}
+
+\lstdefinestyle{Bashstyle}{
+  language=bash,
+  backgroundcolor=\color{black!88},
+  basicstyle=\ttfamily\small\color{white},
+  keywordstyle=\color{yellow},
+  commentstyle=\color{green!70},
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  stepnumber=1,
+  numbersep=8pt,
+  frame=single,
+  framerule=0pt,
+  breaklines=true,
+  keepspaces=true,
+  columns=flexible,
+  showstringspaces=false,
+  captionpos=b,
+}
+
+\lstset{style=Cstyle}
+
+%---------- SECTION FORMATTING ----------
+\titleformat{\section}[block]
+  {\normalfont\Large\bfseries}{\thesection}{1em}{}
+  %[\vspace{2pt}\rule{\linewidth}{0.6pt}\vspace{4pt}]
+
+\titleformat{\subsection}[block]
+  {\normalfont\large\bfseries}{\thesubsection}{1em}{}
+
+% Each \section starts on a new page
+\newcommand{\sectionbreak}{\clearpage}
+
+%---------- TOC STYLING ----------
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+
+%---------- HYPERREF ----------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!70!black,
+  urlcolor=blue!70!black,
+  bookmarksnumbered=true,
+}
+
+%==========================================================
+\begin{document}
+%==========================================================
+
+%---------- TITLE PAGE ----------
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+
+  {\LARGE\bfseries COEP Technological University\\[0.2cm]}
+  {\large (A Unitary Public University of Government of Maharashtra) \par}
+
+  \vspace{0.8cm}
+  \rule{\linewidth}{1pt}\\[0.5cm]
+
+  {\fontsize{22}{26}\selectfont\bfseries Computer Organization\par}
+  \vspace{0.3cm}
+  {\Large\bfseries Assignment No.\ 1\par}
+  \vspace{0.4cm}
+  {\large\bfseries Study and Experimentation Using the \texttt{perf} Tool\\[0.2cm]
+  to Observe Software Events\par}
+
+  \vspace{0.4cm}
+  \rule{\linewidth}{1pt}
+
+  \vspace{1.5cm}
+
+  \begin{tabular}{@{}r l@{}}
+    \textbf{Name}        & :\quad \textsc{Tejas Kadam}       \\[6pt]
+    \textbf{MIS Number}  & :\quad 612415074                  \\[6pt]
+    \textbf{Department}  & :\quad Computer Engineering       \\[6pt]
+    \textbf{Year}        & :\quad Second Year                \\[6pt]
+    \textbf{Div}         & :\quad Division I                 \\[6pt]
+    \textbf{Subject}     & :\quad Computer Organization      \\[6pt]
+    \textbf{Date}        & :\quad February 18, 2026          \\
+  \end{tabular}
+
+  \vfill
+  {\large COEP Technological University, Pune -- 411005\par}
+\end{titlepage}
+
+%---------- PAGE COUNTER RESET ----------
+\setcounter{page}{2}
+\onehalfspacing
+
+%---------- TABLE OF CONTENTS ----------
+\tableofcontents
+\thispagestyle{fancy}
+
+%==========================================================
+\section{Aim}
+%==========================================================
+
+The aim of this assignment is to study and experiment with the Linux \texttt{perf}
+profiling tool to observe different statistics of a program. The specific objectives
+are:
+
+\begin{enumerate}
+  \item Install the \texttt{perf} tool on an Ubuntu Linux system.
+  \item Explore the full list of supported \texttt{perf} events using \texttt{perf list}.
+  \item Classify all listed events into \textbf{Software Events} and Hardware Events.
+  \item Provide a detailed explanation of each \textbf{Software Event} (Division I task).
+\end{enumerate}
+
+The study aims to:
+\begin{itemize}
+  \item Understand the role of software-level performance counters in Linux profiling.
+  \item Learn to use \texttt{perf stat}, \texttt{perf record}, and \texttt{perf report}
+        with software events.
+  \item Demonstrate how software events complement hardware events for full-stack
+        performance analysis.
+\end{itemize}
+
+%==========================================================
+\section{Tools and Installation Steps}
+%==========================================================
+
+\subsection{Hardware and Software Environment}
+
+All experiments were performed on an \textbf{AArch64 (ARM64)} Ubuntu 24.04 Linux
+virtual machine running inside UTM on macOS. The terminal was accessed remotely via
+SSH from the host machine to the VM.
+
+\subsection{Installing \texttt{perf}}
+
+The \texttt{perf} tool is part of the Linux kernel's performance monitoring subsystem.
+It can be installed on Ubuntu/Debian as follows:
+
+\begin{lstlisting}[style=Bashstyle, caption={Installing \texttt{perf} on Ubuntu/Debian}]
+sudo apt-get update
+sudo apt-get install linux-tools-common linux-tools-generic linux-tools-`uname -r`
+\end{lstlisting}
+
+Verify the installation:
+
+\begin{lstlisting}[style=Bashstyle, caption={Verifying \texttt{perf} installation}]
+perf --version
+\end{lstlisting}
+
+\subsection{Configuring \texttt{perf} Privileges}
+
+By default, the \texttt{perf} command requires \texttt{sudo} privileges to access
+hardware performance counters. To allow regular users to use \texttt{perf} without
+\texttt{sudo}, the kernel paranoid level must be lowered:
+
+\begin{lstlisting}[style=Bashstyle, caption={Allowing unprivileged \texttt{perf} access}]
+sudo sysctl -w kernel.perf_event_paranoid=1
+\end{lstlisting}
+
+\noindent This setting allows non-root users to collect kernel-level performance data.
+The change applies until the next reboot. Without this step, many \texttt{perf} events
+will be inaccessible to regular user accounts.
+
+\subsection{Exploring \texttt{perf} Commands with \texttt{perf --help}}
+
+To get a complete list of all \texttt{perf} subcommands and their descriptions, the
+following command was used:
+
+\begin{lstlisting}[style=Bashstyle, caption={Listing all \texttt{perf} commands}]
+perf --help
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{perf_help.png}
+  \caption{\texttt{perf --help} output showing all available subcommands on the test system.}
+  \label{fig:perf_help}
+\end{figure}
+
+The output confirms that \texttt{perf} supports a rich set of subcommands including
+\texttt{stat}, \texttt{record}, \texttt{report}, \texttt{list}, \texttt{top},
+\texttt{probe}, \texttt{trace}, \texttt{mem}, \texttt{lock}, \texttt{sched}, and many
+others -- enabling comprehensive performance analysis from profiling to tracing.
+
+\subsection{Listing All Supported Events}
+
+To obtain the complete list of events supported by the system:
+
+\begin{lstlisting}[style=Bashstyle, caption={Listing all perf events}]
+perf list
+\end{lstlisting}
+
+\vspace{-0.3cm}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{perf_list.png}
+  \caption{\texttt{perf list} output showing software, tool, and raw hardware events.}
+  \label{fig:perf_list}
+\end{figure}
+
+\vspace{-0.7cm}
+\noindent\textbf{Note:} The message \texttt{Error: failed to open tracing events directory}
+appeared at the top of the output because the UTM virtual machine does not expose kernel
+\texttt{tracefs}.
+
+\vspace{-0.1cm}
+
+To filter and display only software events:
+
+\begin{lstlisting}[style=Bashstyle, caption={Filtering only software events}]
+perf list | grep "Software event"
+\end{lstlisting}
+
+\vspace{-0.3cm}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{software_events.png}
+  \caption{\texttt{perf list | grep "Software event"} }
+  \label{fig:software_events}
+\end{figure}
+
+\vspace{-0.6cm}
+
+To save the full event list to a file for reference:
+
+\begin{lstlisting}[style=Bashstyle, caption={Saving perf event list to file}]
+perf list > perf_events.txt
+cat perf_events.txt
+\end{lstlisting}
+
+%==========================================================
+\section{Programs Used for Testing}
+%==========================================================
+
+\subsection{Row-wise Naive Multiplication (\texttt{row.c})}
+
+{\lstset{basicstyle=\ttfamily\fontsize{7}{6.6}\selectfont}
+\begin{lstlisting}[style=Cstyle, caption={Row-wise Naive Matrix Multiplication -- \texttt{row.c}}]
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#define N 1024
+int** create_matrix(int n) {
+    int** m = (int**)malloc(n * sizeof(int*));
+    for (int i = 0; i < n; i++) m[i] = (int*)malloc(n * sizeof(int));
+    return m;
+}
+void free_matrix(int** m, int n) 
+    for (int i = 0; i < n; i++) free(m[i]);
+}
+void initialize_matrix(int** m, int n) {
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) m[i][j] = rand() % 100;
+}
+void initialize_zero(int** m, int n) {
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) m[i][j] = 0;
+}
+void multiply_row_wise(int** A, int** B, int** C) {
+    for (int i = 0; i < N; i++)
+        for (int j = 0; j < N; j++)
+            for (int k = 0; k < N; k++)
+                C[i][j] += A[i][k] * B[k][j];
+}
+int main() {
+    srand(time(NULL));
+    int** A = create_matrix(N);
+    int** B = create_matrix(N);
+    int** C = create_matrix(N);
+    initialize_matrix(A, N); initialize_matrix(B, N); initialize_zero(C, N);
+    multiply_row_wise(A, B, C);
+    free_matrix(A, N); free_matrix(B, N); free_matrix(C, N);
+    return 0;
+}
+\end{lstlisting}
+}
+
+\subsection{Column-wise Naive Multiplication (\texttt{col.c})}
+
+\begin{lstlisting}[style=Cstyle, caption={Column-wise Naive Matrix Multiplication -- \texttt{col.c}}]
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#define N 1024
+
+/* create_matrix, free_matrix, initialize_matrix, initialize_zero
+   are identical to row.c and are omitted here for brevity.       */
+
+void multiply_column_wise(int** A, int** B, int** C) {
+    for (int j = 0; j < N; j++)
+        for (int i = 0; i < N; i++)
+            for (int k = 0; k < N; k++)
+                C[i][j] += A[i][k] * B[k][j];
+}
+int main() {
+    srand(time(NULL));
+    int** A = create_matrix(N);
+    int** B = create_matrix(N);
+    int** C = create_matrix(N);
+    initialize_matrix(A, N);
+    initialize_matrix(B, N);
+    initialize_zero(C, N);
+    multiply_column_wise(A, B, C);
+    printf("Column-wise naive multiplication completed.\n");
+    free_matrix(A, N); free_matrix(B, N); free_matrix(C, N);
+    return 0;
+}
+\end{lstlisting}
+
+Both programs were compiled without optimisations to expose raw hardware-level behaviour:
+
+\begin{lstlisting}[style=Bashstyle, caption={Compiling both programs}]
+gcc -O0 -o row row.c
+gcc -O0 -o col col.c
+\end{lstlisting}
+
+%==========================================================
+\section{\texttt{perf} Tool: Overview}
+%==========================================================
+
+\texttt{perf} (originally \emph{Performance Counters for Linux}, PCL) is a
+performance analysis tool available since Linux kernel version 2.6.31. It provides
+statistical profiling of the entire system, covering both kernel and userland code.
+The tool exposes access to the CPU's Performance Monitoring Unit (PMU) and can also
+monitor software events and generate reports from collected data.
+
+Key \texttt{perf} subcommands include:
+
+\begin{table}[H]
+  \centering
+  \setlength{\tabcolsep}{10pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Subcommand} & \textbf{Purpose} \\
+    \midrule
+    \texttt{perf stat}   & Collect aggregate hardware/software counter statistics \\
+    \texttt{perf record} & Sample program at runtime and save profile data \\
+    \texttt{perf report} & Display per-symbol breakdown from recorded data \\
+    \texttt{perf list}   & List all supported events \\
+    \texttt{perf top}    & Real-time profiling similar to \texttt{top} \\
+    \texttt{perf probe}  & Define new dynamic tracepoints \\
+    \texttt{perf trace}  & Strace-inspired system call tracing tool \\
+    \texttt{perf mem}    & Profile memory accesses \\
+    \bottomrule
+  \end{tabular}
+  \caption{Key \texttt{perf} subcommands (as shown in \texttt{perf --help})}
+\end{table}
+
+%==========================================================
+\section{Event Classification}
+%==========================================================
+
+The \texttt{perf} tool supports events from multiple sources. On the test system,
+\texttt{perf list} produced the following output for software events:
+
+\begin{lstlisting}[style=Bashstyle, caption={Actual output of \texttt{perf list} on the test system}]
+List of pre-defined events (to be used in -e or -M):
+
+  alignment-faults                         [Software event]
+  bpf-output                               [Software event]
+  cgroup-switches                          [Software event]
+  context-switches OR cs                   [Software event]
+  cpu-clock                                [Software event]
+  cpu-migrations OR migrations             [Software event]
+  dummy                                    [Software event]
+  emulation-faults                         [Software event]
+  major-faults                             [Software event]
+  minor-faults                             [Software event]
+  page-faults OR faults                    [Software event]
+  task-clock                               [Software event]
+\end{lstlisting}
+
+\noindent On this AArch64 virtual machine, \texttt{perf list} does \textbf{not} expose
+dedicated hardware PMU event names (such as \texttt{cpu-cycles}, \texttt{cache-misses},
+etc.) as individually labelled entries, because the hypervisor restricts PMU passthrough.
+The system therefore lists only \textbf{Software events}, \textbf{Tool events}
+(\texttt{duration\_time}, \texttt{user\_time}, \texttt{system\_time}), and
+\textbf{Raw hardware event descriptors} (via \texttt{rNNN} encoding). The
+classification is summarised in Table~\ref{tab:classification}.
+
+\begin{table}[H]
+  \centering
+  \caption{Classification of events reported by \texttt{perf list} on the test system}
+  \label{tab:classification}
+  \setlength{\tabcolsep}{8pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{p{4cm} p{6cm} p{4cm}}
+    \toprule
+    \textbf{Category} & \textbf{Events} & \textbf{Availability} \\
+    \midrule
+    Software Events & 12 (see Section 5) & Always available \\
+    Tool Events & \texttt{duration\_time}, \texttt{user\_time}, \texttt{system\_time} & Always available \\
+    Hardware Events (named) & None listed & Restricted by hypervisor \\
+    Raw HW Descriptors & \texttt{rNNN}, \texttt{cpu/t1=v1,...}/modifier & Available via raw encoding \\
+    Hardware Breakpoints & \texttt{mem:<addr>} & Available \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%==========================================================
+\section{Software Events: Explanation (Division I)}
+%==========================================================
+
+In the context of the \texttt{perf} tool, \textbf{software events} refer to specific
+types of performance events that can be measured without relying on specialised hardware
+performance counters. They are generated by the kernel itself through instrumentation
+and tracing techniques, and are always available on any Linux system -- including
+virtual machines where hardware PMU access may be restricted.
+
+All 12 software events identified on the test system are explained below, each
+demonstrated using \texttt{perf stat} on both the row-wise (\texttt{./row}) and
+column-wise (\texttt{./col}) matrix multiplication programs.
+
+%---------- 5.1 ----------
+\clearpage
+\subsection{alignment-faults}
+
+\begin{lstlisting}[style=Bashstyle]
+perf stat -e alignment-faults ./row
+perf stat -e alignment-faults ./col
+\end{lstlisting}
+
+An \textbf{alignment fault} occurs when data is accessed at a memory address that does
+not satisfy the processor's alignment requirements. On ARM64, a 4-byte integer must
+reside at an address divisible by 4. When the kernel detects a misaligned access, it
+either fixes it transparently at a performance cost, or raises a \texttt{SIGBUS} to the
+process. Monitoring this event is especially important when porting code from x86 (which
+handles misalignment silently in hardware) to ARM64 (which is stricter).
+
+\vspace{0.4em}
+\noindent\textbf{Observation:} Both programs record \textbf{0} alignment faults,
+confirming that \texttt{malloc} returns correctly aligned memory on this system.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{allignment_faults.png}
+  \caption{\texttt{perf stat -e alignment-faults} for \texttt{./row} and \texttt{./col}.
+  Zero faults confirm all memory accesses satisfy ARM64 alignment constraints.}
+\end{figure}
+
+%---------- 5.2 ----------
+\clearpage
+\subsection{bpf-output}
+
+\begin{lstlisting}[style=Bashstyle]
+perf stat -e bpf-output ./row
+perf stat -e bpf-output ./col
+\end{lstlisting}
+
+The \textbf{bpf-output} event counts output events generated by BPF (Berkeley Packet
+Filter) programs running in kernel space. BPF allows custom tracing and packet-filtering
+programs to send data to user space via the \texttt{perf} ring buffer using
+\texttt{bpf\_perf\_event\_output()}. This counter is only non-zero when active BPF
+tracing programs (e.g., \texttt{bpftrace} or \texttt{BCC} scripts) are running
+alongside the profiled application.
+
+\vspace{0.4em}
+\noindent\textbf{Observation:} Both programs record \textbf{0} BPF output events,
+confirming no BPF programs are active during the matrix multiplication workload.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{bpt_output.png}
+  \caption{\texttt{perf stat -e bpf-output} for \texttt{./row} and \texttt{./col}.
+  Zero counts confirm no BPF kernel programs are communicating through the perf ring
+  buffer during execution.}
+\end{figure}
+
+%---------- 5.3 ----------
+\clearpage
+\subsection{cgroup-switches}
+
+\begin{lstlisting}[style=Bashstyle]
+perf stat -e cgroup-switches ./row
+perf stat -e cgroup-switches ./col
+\end{lstlisting}
+
+A \textbf{cgroup switch} is recorded each time the Linux scheduler moves a task from
+one control group (cgroup) to another. Control groups are used by the kernel to
+partition CPU, memory, and I/O resources -- they are the foundational technology behind
+containers (Docker) and system service isolation (systemd). Frequent cgroup switches can
+disrupt cache affinity and introduce scheduling latency, and are a signal that workloads
+may be inappropriately co-located in a containerised environment.
+
+\vspace{0.4em}
+\noindent\textbf{Observation:} \texttt{./row} records 16 and \texttt{./col} records 13
+switches -- small counts caused by the VM's systemd infrastructure, not the computation.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{c_group_switches.png}
+  \caption{\texttt{perf stat -e cgroup-switches} for \texttt{./row} (16) and
+  \texttt{./col} (13). Low non-zero counts are due to the VM's background services,
+  not the matrix code.}
+\end{figure}
+
+%---------- 5.4 ----------
+\clearpage
+\subsection{context-switches (alias: cs)}
+
+\begin{lstlisting}[style=Bashstyle]
+perf stat -e context-switches ./row
+perf stat -e context-switches ./col
+\end{lstlisting}
+
+A \textbf{context switch} occurs when the OS saves the complete state (registers,
+program counter, stack pointer) of the running process and restores another. This is
+the core mechanism enabling multitasking on a single CPU core. Context switches are
+expensive: the CPU pipeline flushes, TLB entries may be invalidated, and the new
+process's working set must be reloaded into cache. Compute-bound programs that never
+block or sleep should show very few context switches.
+
+\vspace{0.4em}
+\noindent\textbf{Observation:} \texttt{./row} records 11 and \texttt{./col} records 15
+switches over $\sim$3.5 seconds -- confirming both are purely compute-bound.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{context_swtiches.png}
+  \caption{\texttt{perf stat -e context-switches} for \texttt{./row} (11) and
+  \texttt{./col} (15). Near-zero counts confirm both programs rarely yield the CPU
+  during execution.}
+\end{figure}
+
+%---------- 5.5 ----------
+\clearpage
+\subsection{cpu-clock}
+
+\begin{lstlisting}[style=Bashstyle]
+perf stat -e cpu-clock ./row
+perf stat -e cpu-clock ./col
+\end{lstlisting}
+
+The \textbf{cpu-clock} event is a high-resolution software timer that measures the
+total CPU time (in milliseconds) consumed by the process. It counts \emph{only} the
+time the process is actively scheduled on a CPU core -- time spent blocked or sleeping
+is excluded. It is implemented using the kernel's \texttt{CLOCK\_PROCESS\_CPUTIME\_ID}
+clock, and is the default sampling event used by \texttt{perf record} when hardware PMU
+events are unavailable, as is the case on this VM.
+
+\vspace{0.4em}
+\noindent\textbf{Observation:} \texttt{./row} uses 3505.30 msec and \texttt{./col}
+uses 3509.48 msec of CPU time, both at 0.999 CPUs utilised.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{cpu_clock.png}
+  \caption{\texttt{perf stat -e cpu-clock} for \texttt{./row} (3505.30 msec) and
+  \texttt{./col} (3509.48 msec). Near-perfect CPU utilisation confirms fully
+  compute-bound behaviour with negligible idle time.}
+\end{figure}
+
+%---------- 5.6 ----------
+\clearpage
+\subsection{cpu-migrations (alias: migrations)}
+
+\begin{lstlisting}[style=Bashstyle]
+perf stat -e cpu-migrations ./row
+perf stat -e cpu-migrations ./col
+\end{lstlisting}
+
+A \textbf{CPU migration} is recorded whenever the Linux scheduler moves a running task
+from one CPU core to another to balance load. Migrations are costly for cache
+performance: the task's working data cached in the original core's L1/L2 is no longer
+accessible on the new core, causing a burst of cold cache misses. For large matrix
+workloads where the working set is several megabytes, even a single migration can cause
+thousands of additional cache misses and a measurable slowdown.
+
+\vspace{0.4em}
+\noindent\textbf{Observation:} Both programs record \textbf{0} CPU migrations,
+meaning the scheduler kept each process on the same core for its entire execution.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{cpu_migrations.png}
+  \caption{\texttt{perf stat -e cpu-migrations} for \texttt{./row} and \texttt{./col}.
+  Zero migrations confirm maximum cache affinity was maintained throughout execution.}
+\end{figure}
+
+%---------- 5.7 ----------
+\clearpage
+\subsection{dummy}
+
+\begin{lstlisting}[style=Bashstyle]
+perf stat -e dummy ./row
+perf stat -e dummy ./col
+\end{lstlisting}
+
+The \textbf{dummy} event is a deliberate no-operation (no-op) counter that does not
+measure any real hardware or software activity. It is used to activate the \texttt{perf}
+event infrastructure -- including the ring buffer and scheduling hooks -- without tying
+the activation to any specific counter. Common use cases include: testing that
+\texttt{perf} is correctly installed, measuring the baseline overhead introduced by
+\texttt{perf} itself, and acting as a placeholder in automation scripts where an event
+argument is required but no real event is needed.
+
+\vspace{0.4em}
+\noindent\textbf{Observation:} Both programs record \textbf{0}, which is the correct
+and only expected result for this event.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{dummy.png}
+  \caption{\texttt{perf stat -e dummy} for \texttt{./row} and \texttt{./col}.
+  Zero counts are expected -- the dummy event intentionally measures nothing and
+  serves only as a perf infrastructure placeholder.}
+\end{figure}
+
+%---------- 5.8 ----------
+\clearpage
+\subsection{emulation-faults}
+
+\begin{lstlisting}[style=Bashstyle]
+perf stat -e emulation-faults ./row
+perf stat -e emulation-faults ./col
+\end{lstlisting}
+
+An \textbf{emulation fault} occurs when a process attempts to execute an instruction
+not natively supported by the CPU. The processor raises an illegal-instruction
+exception; the kernel's handler then emulates the operation in software before returning
+control to the process. On ARM64, this may occur for deprecated instructions (e.g.,
+\texttt{setend}, \texttt{swp}) or for SIMD extensions not present on the current CPU.
+Emulation is orders of magnitude slower than native execution, so a high count is a
+serious performance warning indicating a compiler flag mismatch.
+
+\vspace{0.4em}
+\noindent\textbf{Observation:} Both programs record \textbf{0} emulation faults,
+confirming all instructions are natively supported on this ARM64 CPU.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{emulation_faults.png}
+  \caption{\texttt{perf stat -e emulation-faults} for \texttt{./row} and \texttt{./col}.
+  Zero faults confirm \texttt{gcc -O0} produced only native ARMv8-A instructions.}
+\end{figure}
+
+%---------- 5.9 ----------
+\clearpage
+\subsection{major-faults}
+
+\begin{lstlisting}[style=Bashstyle]
+perf stat -e major-faults ./row
+perf stat -e major-faults ./col
+\end{lstlisting}
+
+A \textbf{major page fault} (hard fault) occurs when a process accesses a virtual
+memory page that is not present in physical RAM and must be fetched from secondary
+storage -- either from swap space or a memory-mapped file on disk. The process is
+suspended while the disk I/O completes, making major faults orders of magnitude more
+expensive than minor faults. A typical SSD read takes 100--200 $\mu$s; a spinning
+disk may take up to 15 ms -- during which millions of CPU instructions could have
+executed.
+
+\vspace{0.4em}
+\noindent\textbf{Observation:} Both programs record \textbf{0} major faults -- all
+matrix data ($\approx$12 MB) fits comfortably in the VM's physical RAM.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{major_faults.png}
+  \caption{\texttt{perf stat -e major-faults} for \texttt{./row} and \texttt{./col}.
+  Zero major faults confirm the entire working set remained in RAM with no swap I/O
+  at any point during execution.}
+\end{figure}
+
+%---------- 5.10 ----------
+\clearpage
+\subsection{minor-faults}
+
+\begin{lstlisting}[style=Bashstyle]
+perf stat -e minor-faults ./row
+perf stat -e minor-faults ./col
+\end{lstlisting}
+
+A \textbf{minor page fault} (soft fault) occurs when a process accesses a virtual
+address not yet mapped in its page table, but whose physical data is already in RAM.
+No disk I/O is required -- the kernel simply updates the page table entry to wire in
+the existing physical frame. Linux uses \emph{demand paging}: when \texttt{malloc}
+allocates memory, physical pages are not assigned until first access, so every newly
+touched page triggers one minor fault. Minor faults dominate at program startup during
+matrix allocation and disappear once all pages are mapped.
+
+\vspace{0.4em}
+\noindent\textbf{Observation:} Both programs record \textbf{3,135} minor faults,
+corresponding to the pages needed for three 1024$\times$1024 integer matrices.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{minor_faults.png}
+  \caption{\texttt{perf stat -e minor-faults} for \texttt{./row} and \texttt{./col}.
+  3,135 minor faults occur at startup during \texttt{malloc} heap allocation --
+  zero faults occur during the multiplication computation itself.}
+\end{figure}
+
+%---------- 5.11 ----------
+\clearpage
+\subsection{page-faults (alias: faults)}
+
+\begin{lstlisting}[style=Bashstyle]
+perf stat -e page-faults ./row
+perf stat -e page-faults ./col
+\end{lstlisting}
+
+The \textbf{page-faults} event counts the \emph{total} number of page faults:
+\[
+  \texttt{page-faults} \;=\; \texttt{minor-faults} \;+\; \texttt{major-faults}
+\]
+A page fault is raised whenever the CPU's Memory Management Unit (MMU) translates a
+virtual address and finds the corresponding page table entry absent or invalid. The
+kernel's fault handler then resolves it -- either by mapping in an in-memory page
+(minor) or fetching from disk (major). Linux's demand-paging strategy ensures faults
+occur only on first access, keeping memory usage efficient.
+
+\vspace{0.4em}
+\noindent\textbf{Observation:} \texttt{./row} records 3,135 and \texttt{./col} records
+3,136 -- exactly matching the minor-fault counts, confirming zero major faults.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{page_faults.png}
+  \caption{\texttt{perf stat -e page-faults} for \texttt{./row} (3,135) and
+  \texttt{./col} (3,136). Counts equal minor-fault totals, confirming all faults
+  were soft RAM-resident faults with zero disk I/O.}
+\end{figure}
+
+%---------- 5.12 ----------
+\clearpage
+\subsection{task-clock}
+
+\begin{lstlisting}[style=Bashstyle]
+perf stat -e task-clock ./row
+perf stat -e task-clock ./col
+\end{lstlisting}
+
+The \textbf{task-clock} event measures the total wall-clock time consumed by the task
+from creation to exit, in milliseconds. Unlike \texttt{cpu-clock} -- which counts only
+active on-CPU time -- \texttt{task-clock} includes time spent blocked, sleeping, or
+waiting for I/O. The ratio \texttt{cpu-clock\,/\,task-clock} gives the task's CPU
+utilisation: a value of 1.000 means the process was always running on a CPU with zero
+idle time. This ratio is a quick diagnostic for whether a program is compute-bound or
+I/O-bound.
+
+\vspace{0.4em}
+\noindent\textbf{Observation:} Both programs achieve \textbf{1.000 CPUs utilized},
+confirming fully compute-bound behaviour with no idle or blocked time.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{task_clocks.png}
+  \caption{\texttt{perf stat -e task-clock} for \texttt{./row} (3550.59 msec) and
+  \texttt{./col} (3535.59 msec). 1.000 CPUs utilized confirms both programs ran
+  continuously on-CPU with no blocking or sleeping.}
+\end{figure}
+
+%==========================================================
+\section{Summary Table of Software Events}
+%==========================================================
+
+Table~\ref{tab:swevents} summarises all 12 software events identified on the test system.
+
+\begin{table}[H]
+  \centering
+  \caption{Software Events reported by \texttt{perf list} on the test system}
+  \label{tab:swevents}
+  \setlength{\tabcolsep}{10pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{clp{8.5cm}}
+    \toprule
+    \textbf{No.} & \textbf{Event Name} & \textbf{Brief Description} \\
+    \midrule
+    i    & \texttt{alignment-faults}   & Misaligned memory/instruction access faults \\
+    ii   & \texttt{bpf-output}         & Output events from BPF kernel programs \\
+    iii  & \texttt{cgroup-switches}    & Task migrations between Linux control groups \\
+    iv   & \texttt{context-switches}   & OS saves/restores process state (multitasking) \\
+    v    & \texttt{cpu-clock}          & Total CPU time consumed by the process \\
+    vi   & \texttt{cpu-migrations}     & Process moved between CPU cores by scheduler \\
+    vii  & \texttt{dummy}              & Placeholder/no-op event; no real measurement \\
+    viii & \texttt{emulation-faults}   & Unsupported CPU instructions emulated in software \\
+    ix   & \texttt{major-faults}       & Page faults requiring disk I/O (hard faults) \\
+    x    & \texttt{minor-faults}       & Page faults resolved from RAM (soft faults) \\
+    xi   & \texttt{page-faults}        & Total page faults (minor $+$ major) \\
+    xii  & \texttt{task-clock}         & Total wall-clock time the task is alive \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Key observations from the table:}
+\begin{itemize}
+  \item Software events do \textbf{not require hardware PMU support} and are always
+        available, even on virtual machines where hardware counters may be restricted.
+  \item \texttt{cpu-clock} and \texttt{task-clock} are the most commonly used events
+        for profiling CPU time and total elapsed time respectively.
+  \item The three fault events (\texttt{page-faults}, \texttt{minor-faults},
+        \texttt{major-faults}) together give a complete picture of the virtual
+        memory subsystem behaviour.
+  \item \texttt{context-switches} and \texttt{cpu-migrations} are essential for
+        diagnosing scheduling overhead in multi-process or multi-threaded workloads.
+\end{itemize}
+
+%==========================================================
+\section{Final Conclusion}
+%==========================================================
+
+This assignment successfully demonstrated the installation and usage of the Linux
+\texttt{perf} profiling tool on an AArch64 Ubuntu virtual machine accessed remotely
+via SSH. The complete installation procedure -- including setting
+\texttt{kernel.perf\_event\_paranoid=1} for unprivileged access -- was carried out
+before experimenting with events. The \texttt{perf --help} command was used to explore
+all available subcommands, and \texttt{perf list} revealed 12 software events supported
+by the system. As a Division I student, all 12 software events were studied and
+explained in detail.
+
+The core findings are:
+
+\begin{itemize}
+  \item \textbf{Software events do not require hardware PMU support} and are always
+        available, making them universally applicable on any Linux system -- including
+        virtual machines where hardware counters may be restricted.
+
+  \item \textbf{Events such as \texttt{cpu-clock} and \texttt{task-clock}} are
+        essential for measuring program execution time and CPU utilisation.
+        \texttt{cpu-clock} counts only on-CPU time while \texttt{task-clock} counts
+        total elapsed time.
+
+  \item \textbf{\texttt{page-faults}, \texttt{minor-faults}, and \texttt{major-faults}}
+        provide critical insight into memory access behaviour and the virtual memory
+        subsystem. In matrix-multiplication workloads, virtually all faults occur during
+        \texttt{malloc} heap allocation, not during computation.
+
+  \item \textbf{\texttt{context-switches} and \texttt{cpu-migrations}} indicate
+        scheduling overhead that can degrade cache performance. Compute-bound programs
+        ideally record near-zero values for both.
+
+  \item \textbf{The \texttt{perf} tool} is a powerful, lightweight instrument for
+        bridging high-level code behaviour and low-level operating-system and CPU
+        interactions.
+\end{itemize}
+
+In conclusion, understanding software performance events is a fundamental step toward
+full-stack performance analysis. Combined with hardware events (studied by Division II),
+they provide a complete picture of both the kernel-level and hardware-level behaviour
+of any running program.
+
+%==========================================================
+\clearpage
+\addcontentsline{toc}{section}{References}
+\section*{References}
+%==========================================================
+
+\begin{enumerate}
+  \item perf Wiki -- Tutorial.
+        \url{https://perf.wiki.kernel.org/index.php/Tutorial}
+  \item Wikipedia -- perf (Linux).
+        \url{https://en.wikipedia.org/wiki/Perf_(Linux)}
+  \item COEP Technological University, \emph{Perf Tool Computer Organization
+        Instruction Manual} (\texttt{Perf\_COEP\_Tech\_Final.pdf})
+\end{enumerate}
+
+%==========================================================
+\end{document}

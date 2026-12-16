@@ -1,0 +1,1105 @@
+tejaskadam@Tejass-MacBook-Air ~ % sudo apt update
+sudo apt install -y openssh-server
+Password:
+sudo: apt: command not found
+sudo: apt: command not found
+tejaskadam@Tejass-MacBook-Air ~ % sudo apt update
+sudo: apt: command not found
+tejaskadam@Tejass-MacBook-Air ~ % ssh kanak@10.1.238.14             
+The authenticity of host '10.1.238.14 (10.1.238.14)' can't be established.
+ED25519 key fingerprint is: SHA256:z1JQlFdXyAQ1pZKf8H7pEyRr5iFAF1fVUZsSUZS2SVk
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added '10.1.238.14' (ED25519) to the list of known hosts.
+kanak@10.1.238.14's password: 
+Welcome to Ubuntu 24.04.3 LTS (GNU/Linux 6.17.0-19-generic x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+Expanded Security Maintenance for Applications is not enabled.
+
+111 updates can be applied immediately.
+28 of these updates are standard security updates.
+To see these additional updates run: apt list --upgradable
+
+52 additional security updates can be applied with ESM Apps.
+Learn more about enabling ESM Apps service at https://ubuntu.com/esm
+
+kanak@terminal:~$ wget "https://www.amd.com/en/developer/uprof/uprof-eula/uprof-5-2-eula.html?filename=amduprof_5.2-606_amd64.deb"
+--2026-04-01 13:06:34--  https://www.amd.com/en/developer/uprof/uprof-eula/uprof-5-2-eula.html?filename=amduprof_5.2-606_amd64.deb
+Resolving www.amd.com (www.amd.com)... 23.208.176.125
+Connecting to www.amd.com (www.amd.com)|23.208.176.125|:443... connected.
+HTTP request sent, awaiting response... ^C
+kanak@terminal:~$ find /opt/AMDuProf* -name "*.c" -o -name "*.cpp" 2>/dev/null | head -20
+/opt/AMDuProf_5.2-606/Examples/CollectAllCounters/CollectAllCounters.cpp
+/opt/AMDuProf_5.2-606/Examples/ClassicDomainTaskAPI/ClassicDomainTaskAPI.cpp
+/opt/AMDuProf_5.2-606/Examples/AMDTClassicMatMul/AMDTClassicMatMul.cpp
+/opt/AMDuProf_5.2-606/Examples/ClassicCpuProfileCtrl/ClassicCpuProfileCtrl.cpp
+/opt/AMDuProf_5.2-606/Examples/CollatzSequence_C-OMP/collatz-sequence-omp.c
+/opt/AMDuProf_5.2-606/Examples/CollatzSequence_C-OMP/collatz-sequence-omp-dyn20.c
+/opt/AMDuProf_5.2-606/Examples/CollatzSequence_C-OMP/collatz-sequence-omp-dyn.c
+/opt/AMDuProf_5.2-606/bin/bpf/src/bpftracer.bpf.c
+kanak@terminal:~$ lscpu | grep -E "Model name|Architecture|CPU\(s\)|Cache|MHz"
+cat /proc/cpuinfo | grep "model name" | head -1
+Architecture:                            x86_64
+CPU(s):                                  16
+On-line CPU(s) list:                     0-15
+Model name:                              AMD Ryzen 9 6900HS with Radeon Graphics
+CPU(s) scaling MHz:                      26%
+CPU max MHz:                             4936.6309
+CPU min MHz:                             416.3430
+NUMA node0 CPU(s):                       0-15
+model name	: AMD Ryzen 9 6900HS with Radeon Graphics
+kanak@terminal:~$ lscpu | grep -i cache
+L1d cache:                               256 KiB (8 instances)
+L1i cache:                               256 KiB (8 instances)
+L2 cache:                                4 MiB (8 instances)
+L3 cache:                                16 MiB (1 instance)
+kanak@terminal:~$ ls /opt/AMDuProf_5.2-606/Examples/
+AMDTClassicMatMul  ClassicCpuProfileCtrl  ClassicDomainTaskAPI  CollatzSequence_C-OMP  CollectAllCounters
+kanak@terminal:~$ # MatMul
+cd /opt/AMDuProf_5.2-606/Examples/AMDTClassicMatMul/
+make
+./AMDTClassicMatMul
+
+# Collatz
+cd /opt/AMDuProf_5.2-606/Examples/CollatzSequence_C-OMP/
+make
+./collatz-sequence-omp
+
+# CollectAllCounters
+cd /opt/AMDuProf_5.2-606/Examples/CollectAllCounters/
+make
+./CollectAllCounters
+g++ -Wall -Wextra -g AMDTClassicMatMul.cpp -o AMDTClassicMatMul-bin
+/usr/bin/ld: cannot open output file AMDTClassicMatMul-bin: Permission denied
+collect2: error: ld returned 1 exit status
+make: *** [Makefile:33: AMDTClassicMatMul] Error 1
+-bash: ./AMDTClassicMatMul: No such file or directory
+mkdir -p ./bin
+mkdir: cannot create directory ‘./bin’: Permission denied
+make: *** [Makefile:12: out-dir] Error 1
+-bash: ./collatz-sequence-omp: No such file or directory
+g++ -O -std=c++11 CollectAllCounters.cpp -I ../../include/ -l AMDPowerProfileAPI -L ../../bin -Wl,-rpath ../../bin/  -o CollectAllCounters
+/usr/bin/ld: cannot open output file CollectAllCounters: Permission denied
+collect2: error: ld returned 1 exit status
+make: *** [Makefile:4: CollectAllCounters] Error 1
+-bash: ./CollectAllCounters: No such file or directory
+kanak@terminal:/opt/AMDuProf_5.2-606/Examples/CollectAllCounters$ cp -r /opt/AMDuProf_5.2-606/Examples/ ~/uprof_examples/
+cd ~/uprof_examples/AMDTClassicMatMul/
+make
+./AMDTClassicMatMul
+g++ -Wall -Wextra -g AMDTClassicMatMul.cpp -o AMDTClassicMatMul-bin
+-bash: ./AMDTClassicMatMul: No such file or directory
+kanak@terminal:~/uprof_examples/AMDTClassicMatMul$ ./AMDTClassicMatMul-bin
+
+Matrix multiplication sample
+============================
+Initializing matrices
+Multiplying matrices
+
+Invoke inefficient implementation of matrix multiplication
+Elapsed time:   1.5542 sec (0.0000 sec resolution)
+kanak@terminal:~/uprof_examples/AMDTClassicMatMul$ cd ~/uprof_examples/CollatzSequence_C-OMP/
+make
+ls
+mkdir -p ./bin
+clang -std=c11 -g -Wall collatz-sequence-omp.c -o ./bin/collatz-seq-serial
+make: clang: No such file or directory
+make: *** [Makefile:15: collatz-seq-serial] Error 127
+bin  collatz-sequence-omp.c  collatz-sequence-omp-dyn20.c  collatz-sequence-omp-dyn.c  Makefile
+kanak@terminal:~/uprof_examples/CollatzSequence_C-OMP$ sed -i 's/clang/gcc/g' Makefile
+make
+ls bin/
+mkdir -p ./bin
+gcc -std=c11 -g -Wall collatz-sequence-omp.c -o ./bin/collatz-seq-serial
+collatz-sequence-omp.c: In function ‘main’:
+collatz-sequence-omp.c:33: warning: ignoring ‘#pragma omp parallel’ [-Wunknown-pragmas]
+   33 |     #pragma omp parallel for shared(maxCount, num)
+      | 
+gcc -std=c11 -g -Wall -fopenmp collatz-sequence-omp.c -o ./bin/collatz-seq-omp
+gcc -std=c11 -g -Wall -fopenmp collatz-sequence-omp-dyn.c -o ./bin/collatz-seq-omp-dyn
+gcc -std=c11 -g -Wall -fopenmp collatz-sequence-omp-dyn20.c -o ./bin/collatz-seq-omp-dyn20
+collatz-seq-omp  collatz-seq-omp-dyn  collatz-seq-omp-dyn20  collatz-seq-serial
+kanak@terminal:~/uprof_examples/CollatzSequence_C-OMP$ ./bin/collatz-seq-serial
+./bin/collatz-seq-omp
+./bin/collatz-seq-omp-dyn
+./bin/collatz-seq-omp-dyn20
+Max Collatz sequence count 949 found for the number 63728127.
+Max Collatz sequence count 949 found for the number 63728127.
+Max Collatz sequence count 949 found for the number 63728127.
+Max Collatz sequence count 949 found for the number 63728127.
+kanak@terminal:~/uprof_examples/CollatzSequence_C-OMP$ cd ~/uprof_examples/CollectAllCounters/
+make
+ls
+g++ -O -std=c++11 CollectAllCounters.cpp -I ../../include/ -l AMDPowerProfileAPI -L ../../bin -Wl,-rpath ../../bin/  -o CollectAllCounters
+CollectAllCounters.cpp:24:10: fatal error: AMDTPowerProfileApi.h: No such file or directory
+   24 | #include <AMDTPowerProfileApi.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make: *** [Makefile:4: CollectAllCounters] Error 1
+CollectAllCounters.cpp  Makefile
+kanak@terminal:~/uprof_examples/CollectAllCounters$ make CXXFLAGS="-O -std=c++11 -I/opt/AMDuProf_5.2-606/include/"
+g++ -O -std=c++11 CollectAllCounters.cpp -I ../../include/ -l AMDPowerProfileAPI -L ../../bin -Wl,-rpath ../../bin/  -o CollectAllCounters
+CollectAllCounters.cpp:24:10: fatal error: AMDTPowerProfileApi.h: No such file or directory
+   24 | #include <AMDTPowerProfileApi.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+make: *** [Makefile:4: CollectAllCounters] Error 1
+kanak@terminal:~/uprof_examples/CollectAllCounters$ sed -i 's|-I ../../include/|-I /opt/AMDuProf_5.2-606/include/|g' Makefile
+sed -i 's|-L ../../bin|-L /opt/AMDuProf_5.2-606/bin|g' Makefile
+sed -i 's|-Wl,-rpath ../../bin/|-Wl,-rpath /opt/AMDuProf_5.2-606/bin/|g' Makefile
+make
+g++ -O -std=c++11 CollectAllCounters.cpp -I /opt/AMDuProf_5.2-606/include/ -l AMDPowerProfileAPI -L /opt/AMDuProf_5.2-606/bin -Wl,-rpath /opt/AMDuProf_5.2-606/bin/  -o CollectAllCounters
+kanak@terminal:~/uprof_examples/CollectAllCounters$ ./CollectAllCounters
+ERROR: Driver not available. Please install the driver by running 'AMDPowerProfilerDriver.sh install'
+kanak@terminal:~/uprof_examples/CollectAllCounters$ sudo /opt/AMDuProf_5.2-606/bin/AMDPowerProfilerDriver.sh install
+[sudo] password for kanak: 
+Installing AMD Power Profiler driver.
+make -C /lib/modules/6.17.0-19-generic/build M=/usr/src/AMDPowerProfiler-10.6.2  EXTRA_CFLAGS="-I/usr/src/AMDPowerProfiler-10.6.2/inc -mpopcnt -DKERNEL_MODULE -DVM_FLAGS_SET -DHRTIMER_SETUP" clean
+make[1]: Entering directory '/usr/src/linux-headers-6.17.0-19-generic'
+make[2]: Entering directory '/usr/src/AMDPowerProfiler-10.6.2'
+make[2]: Leaving directory '/usr/src/AMDPowerProfiler-10.6.2'
+make[1]: Leaving directory '/usr/src/linux-headers-6.17.0-19-generic'
+*************************************************
+Warning: Secure Boot is currently enabled.
+-- Select "no" and disable Secure Boot from the BIOS menu to proceed.
+-- Select "yes" to enroll in Secure Boot by creating a password.
+   Be sure to complete the entire Secure Boot enrollment process.
+   An abrupt abort may require a complex restoration process to re-enroll.
+   Refer to the user guide for more information.
+   Continue enrolling with Secure Boot? (yes/no) no
+Installation cancelled.
+make: *** [Makefile:103: all] Error 1
+ERROR: AMD Power Profiler driver build failed.
+kanak@terminal:~/uprof_examples/CollectAllCounters$ cd ~/uprof_examples/AMDTClassicMatMul/
+
+AMDuProfCLI collect --config tbp -o ~/uprof_results/matmul/ ./AMDTClassicMatMul-bin
+AMDuProfCLI: command not found
+kanak@terminal:~/uprof_examples/AMDTClassicMatMul$ export PATH=$PATH:/opt/AMDuProf_5.2-606/bin
+AMDuProfCLI --version
+/opt/AMDuProf_5.2-606/bin/AMDuProfCLI
+AMDuProfCLI Version 5.2.606.0 
+kanak@terminal:~/uprof_examples/AMDTClassicMatMul$ mkdir -p ~/uprof_results/matmul
+AMDuProfCLI collect --config tbp -o ~/uprof_results/matmul/ ./AMDTClassicMatMul-bin
+/opt/AMDuProf_5.2-606/bin/AMDuProfCLI
+WARNING: TBP config will be replaced by hotspots config in future releases.
+Profiling started
+
+Matrix multiplication sample
+============================
+Initializing matrices
+Multiplying matrices
+
+Invoke inefficient implementation of matrix multiplication
+Elapsed time:   1.9643 sec (0.0000 sec resolution)
+Profiling (data collection) completed 
+Generated data files path: /home/kanak/uprof_results/matmul/AMDuProf-AMDTClassicMatMul-bin-TBP_Apr-01-2026_13-30-33
+kanak@terminal:~/uprof_examples/AMDTClassicMatMul$ AMDuProfCLI report -i ~/uprof_results/matmul/AMDuProf-AMDTClassicMatMul-bin-TBP_Apr-01-2026_13-30-33/
+/opt/AMDuProf_5.2-606/bin/AMDuProfCLI
+Translation started 
+Translation finished: 100% Translation done 
+Generated database file : callstack
+Generated database file : cpu
+Report generation started 
+Generating report file...
+Report generation completed...
+Generated report file: /home/kanak/uprof_results/matmul/AMDuProf-AMDTClassicMatMul-bin-TBP_Apr-01-2026_13-30-33/report.csv
+kanak@terminal:~/uprof_examples/AMDTClassicMatMul$ cat ~/uprof_results/matmul/AMDuProf-AMDTClassicMatMul-bin-TBP_Apr-01-2026_13-30-33/report.csv
+
+"AMD uProf (Version:5.2.606.0)"
+PERFORMANCE ANALYSIS REPORT
+
+EXECUTION
+Target Path:,"./AMDTClassicMatMul-bin"
+Command Line Arguments:
+Working Directory:,"/home/kanak/uprof_examples/AMDTClassicMatMul"
+Environment Variables:
+CPU Details:,"Family(0x19), Model(0x44), Number of Cores(16)"
+Operating System:,"Linux Ubuntu 24.04.3 LTS-64 Kernel:6.17.0-19-generic"
+Collect Command:,"./AMDuProfCLI collect --config tbp -o /home/kanak/uprof_results/matmul/ ./AMDTClassicMatMul-bin"
+Report Command:,"./AMDuProfCLI report -i /home/kanak/uprof_results/matmul/AMDuProf-AMDTClassicMatMul-bin-TBP_Apr-01-2026_13-30-33/"
+
+PROFILE DETAILS
+Profile Session Type:,"Time-based Sampling"
+Profile Scope:,"Single Application"
+CPU Mask:,"0-15"
+CPU Affinity Mask:,"0-15"
+Profile Start Time:,"Wed Apr  1 13:30:33 2026"
+Profile End Time:,"Wed Apr  1 13:30:36 2026"
+Profile Duration:,"2.558 seconds"
+Data Folder:,"/home/kanak/uprof_results/matmul/AMDuProf-AMDTClassicMatMul-bin-TBP_Apr-01-2026_13-30-33"
+Virtual Machine:,"No"
+Call Stack Sampling:,"False"
+Selected View:,"Time based hotspots"
+
+MONITORED EVENTS
+TBP Events:,Name,Interval,Description
+,"CPU_TIME","1.000 milliseconds","CPU Time is the time in which the CPU core is executing the code."
+
+
+APPLICATION PERFORMANCE SNAPSHOT
+Number Of Threads,"1"
+
+
+"10 HOTTEST FUNCTIONS (Sort Event - CPU_TIME)"
+FUNCTION,"CPU_TIME" (seconds),Module
+"classic_multiply_matrices()",1.9480,"/home/kanak/uprof_examples/AMDTClassicMatMul/AMDTClassicMatMul-bin"
+"initialize_matrices()",0.0030,"/home/kanak/uprof_examples/AMDTClassicMatMul/AMDTClassicMatMul-bin"
+"__random",0.0020,"/usr/lib/x86_64-linux-gnu/libc.so.6"
+"zap_present_ptes.constprop.0",0.0010,"[kernel.kallsyms]_text"
+"[PLT.SEC]",0.0010,"/home/kanak/uprof_examples/AMDTClassicMatMul/AMDTClassicMatMul-bin"
+"version_check_doit",0.0010,"/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+"rand",0.0010,"/usr/lib/x86_64-linux-gnu/libc.so.6"
+"random_r",0.0010,"/usr/lib/x86_64-linux-gnu/libc.so.6"
+
+"10 HOTTEST PROCESSES (Sort Event - CPU_TIME)"
+PROCESS,"CPU_TIME" (seconds)
+"AMDTClassicMatM (PID:20709)",1.9580
+
+"10 HOTTEST MODULES (Sort Event - CPU_TIME)"
+MODULE,"CPU_TIME" (seconds)
+"/home/kanak/uprof_examples/AMDTClassicMatMul/AMDTClassicMatMul-bin",1.9520
+"/usr/lib/x86_64-linux-gnu/libc.so.6",0.0040
+"[kernel.kallsyms]_text",0.0010
+"/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",0.0010
+
+"10 HOTTEST THREADS (Sort Event - CPU_TIME)"
+THREAD,"CPU_TIME" (seconds),THREAD ID
+"AMDTClassicMatM (PID:20709)",1.9580,"20709"kanak@t# Profile Collatzxamples/AMDTClassicMatMul$ # Profile Collatz
+mkdir -p ~/uprof_results/collatz
+cd ~/uprof_examples/CollatzSequence_C-OMP/
+AMDuProfCLI collect --config tbp -o ~/uprof_results/collatz/ ./bin/collatz-seq-serial
+AMDuProfCLI report -i ~/uprof_results/collatz/AMDuProf-collatz-seq-serial-TBP_*/
+cat ~/uprof_results/collatz/AMDuProf-collatz-seq-serial-TBP_*/report.csv
+/opt/AMDuProf_5.2-606/bin/AMDuProfCLI
+WARNING: TBP config will be replaced by hotspots config in future releases.
+Profiling started
+Max Collatz sequence count 949 found for the number 63728127.
+Profiling (data collection) completed 
+Generated data files path: /home/kanak/uprof_results/collatz/AMDuProf-collatz-seq-serial-TBP_Apr-01-2026_13-32-01
+/opt/AMDuProf_5.2-606/bin/AMDuProfCLI
+Translation started 
+Translation finished: 100% Translation done 
+Generated database file : callstack
+Generated database file : cpu
+Report generation started 
+Generating report file...
+Report generation completed...
+Generated report file: /home/kanak/uprof_results/collatz/AMDuProf-collatz-seq-serial-TBP_Apr-01-2026_13-32-01/report.csv
+
+"AMD uProf (Version:5.2.606.0)"
+PERFORMANCE ANALYSIS REPORT
+
+EXECUTION
+Target Path:,"./bin/collatz-seq-serial"
+Command Line Arguments:
+Working Directory:,"/home/kanak/uprof_examples/CollatzSequence_C-OMP"
+Environment Variables:
+CPU Details:,"Family(0x19), Model(0x44), Number of Cores(16)"
+Operating System:,"Linux Ubuntu 24.04.3 LTS-64 Kernel:6.17.0-19-generic"
+Collect Command:,"./AMDuProfCLI collect --config tbp -o /home/kanak/uprof_results/collatz/ ./bin/collatz-seq-serial"
+Report Command:,"./AMDuProfCLI report -i /home/kanak/uprof_results/collatz/AMDuProf-collatz-seq-serial-TBP_Apr-01-2026_13-32-01/"
+
+PROFILE DETAILS
+Profile Session Type:,"Time-based Sampling"
+Profile Scope:,"Single Application"
+CPU Mask:,"0-15"
+CPU Affinity Mask:,"0-15"
+Profile Start Time:,"Wed Apr  1 13:32:01 2026"
+Profile End Time:,"Wed Apr  1 13:32:27 2026"
+Profile Duration:,"25.593 seconds"
+Data Folder:,"/home/kanak/uprof_results/collatz/AMDuProf-collatz-seq-serial-TBP_Apr-01-2026_13-32-01"
+Virtual Machine:,"No"
+Call Stack Sampling:,"False"
+Selected View:,"Time based hotspots"
+
+MONITORED EVENTS
+TBP Events:,Name,Interval,Description
+,"CPU_TIME","1.000 milliseconds","CPU Time is the time in which the CPU core is executing the code."
+
+
+APPLICATION PERFORMANCE SNAPSHOT
+Number Of Threads,"1"
+
+
+"10 HOTTEST FUNCTIONS (Sort Event - CPU_TIME)"
+FUNCTION,"CPU_TIME" (seconds),Module
+"collatz_sequence_count",24.4810,"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-serial"
+"main",0.1850,"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-serial"
+"zap_pte_range",0.0010,"[kernel.kallsyms]_text"
+"_raw_spin_unlock_irq",0.0010,"[kernel.kallsyms]_text"
+"_dl_start",0.0010,"/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+
+"10 HOTTEST PROCESSES (Sort Event - CPU_TIME)"
+PROCESS,"CPU_TIME" (seconds)
+"collatz-seq-ser (PID:20824)",24.6690
+
+"10 HOTTEST MODULES (Sort Event - CPU_TIME)"
+MODULE,"CPU_TIME" (seconds)
+"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-serial",24.6660
+"[kernel.kallsyms]_text",0.0020
+"/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",0.0010
+
+"10 HOTTEST THREADS (Sort Event - CPU_TIME)"
+THREAD,"CPU_TIME" (seconds),THREAD ID
+"collatz-seq-ser (PID:20824)",24.6690,"20824"kanak@terminal:~/uprof_examples/CollatzSequence_C-OMP$ 
+kanak@terminal:~/uprof_examples/CollatzSequence_C-OMP$ mkdir -p ~/uprof_results/collatz_omp
+AMDuProfCLI collect --config tbp -o ~/uprof_results/collatz_omp/ ./bin/collatz-seq-omp
+AMDuProfCLI report -i ~/uprof_results/collatz_omp/AMDuProf-collatz-seq-omp-TBP_*/
+cat ~/uprof_results/collatz_omp/AMDuProf-collatz-seq-omp-TBP_*/report.csv
+/opt/AMDuProf_5.2-606/bin/AMDuProfCLI
+WARNING: TBP config will be replaced by hotspots config in future releases.
+Profiling started
+Max Collatz sequence count 949 found for the number 63728127.
+Profiling (data collection) completed 
+Generated data files path: /home/kanak/uprof_results/collatz_omp/AMDuProf-collatz-seq-omp-TBP_Apr-01-2026_13-33-15
+/opt/AMDuProf_5.2-606/bin/AMDuProfCLI
+Translation started 
+Translation finished: 100% Translation done 
+Generated database file : callstack
+Generated database file : cpu
+Report generation started 
+Generating report file...
+Report generation completed...
+Generated report file: /home/kanak/uprof_results/collatz_omp/AMDuProf-collatz-seq-omp-TBP_Apr-01-2026_13-33-15/report.csv
+
+"AMD uProf (Version:5.2.606.0)"
+PERFORMANCE ANALYSIS REPORT
+
+EXECUTION
+Target Path:,"./bin/collatz-seq-omp"
+Command Line Arguments:
+Working Directory:,"/home/kanak/uprof_examples/CollatzSequence_C-OMP"
+Environment Variables:
+CPU Details:,"Family(0x19), Model(0x44), Number of Cores(16)"
+Operating System:,"Linux Ubuntu 24.04.3 LTS-64 Kernel:6.17.0-19-generic"
+Collect Command:,"./AMDuProfCLI collect --config tbp -o /home/kanak/uprof_results/collatz_omp/ ./bin/collatz-seq-omp"
+Report Command:,"./AMDuProfCLI report -i /home/kanak/uprof_results/collatz_omp/AMDuProf-collatz-seq-omp-TBP_Apr-01-2026_13-33-15/"
+
+PROFILE DETAILS
+Profile Session Type:,"Time-based Sampling"
+Profile Scope:,"Single Application"
+CPU Mask:,"0-15"
+CPU Affinity Mask:,"0-15"
+Profile Start Time:,"Wed Apr  1 13:33:15 2026"
+Profile End Time:,"Wed Apr  1 13:33:20 2026"
+Profile Duration:,"4.559 seconds"
+Data Folder:,"/home/kanak/uprof_results/collatz_omp/AMDuProf-collatz-seq-omp-TBP_Apr-01-2026_13-33-15"
+Virtual Machine:,"No"
+Call Stack Sampling:,"False"
+Selected View:,"Time based hotspots"
+
+MONITORED EVENTS
+TBP Events:,Name,Interval,Description
+,"CPU_TIME","1.000 milliseconds","CPU Time is the time in which the CPU core is executing the code."
+
+
+APPLICATION PERFORMANCE SNAPSHOT
+Number Of Threads,"16"
+
+
+"10 HOTTEST FUNCTIONS (Sort Event - CPU_TIME)"
+FUNCTION,"CPU_TIME" (seconds),Module
+"collatz_sequence_count",56.0800,"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-omp"
+"main._omp_fn.0",0.3160,"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-omp"
+"libgomp.so.1.0.0!0x258a6",0.0630,"/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0"
+"libgomp.so.1.0.0!0x258a2",0.0160,"/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0"
+"_raw_spin_unlock_irqrestore",0.0050,"[kernel.kallsyms]_text"
+"libgomp.so.1.0.0!0x256c6",0.0050,"/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0"
+"handle_softirqs",0.0010,"[kernel.kallsyms]_text"
+"zap_present_ptes.constprop.0",0.0010,"[kernel.kallsyms]_text"
+"change_protection_range",0.0010,"[kernel.kallsyms]_text"
+"libgomp.so.1.0.0!0x258a9",0.0010,"/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0"
+
+"10 HOTTEST PROCESSES (Sort Event - CPU_TIME)"
+PROCESS,"CPU_TIME" (seconds)
+"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-omp (PID:20928)",56.4900
+
+"10 HOTTEST MODULES (Sort Event - CPU_TIME)"
+MODULE,"CPU_TIME" (seconds)
+"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-omp",56.3960
+"/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0",0.0860
+"[kernel.kallsyms]_text",0.0080
+
+"10 HOTTEST THREADS (Sort Event - CPU_TIME)"
+THREAD,"CPU_TIME" (seconds),THREAD ID
+"Thread-20945 (PID:20928)",3.7020,"20945"
+"Thread-20946 (PID:20928)",3.6850,"20946"
+"Thread-20940 (PID:20928)",3.6780,"20940"
+"Thread-20939 (PID:20928)",3.6260,"20939"
+"Thread-20936 (PID:20928)",3.6130,"20936"
+"Thread-20938 (PID:20928)",3.5700,"20938"
+"Thread-20947 (PID:20928)",3.5560,"20947"
+"Thread-20941 (PID:20928)",3.5340,"20941"
+"Thread-20944 (PID:20928)",3.5290,"20944"
+"Thread-20934 (PID:20928)",3.5280,"20934"kanak@terminal:~/uprof_examples/CollatzSequence_C-OMP$ 
+kanak@terminal:~/uprof_examples/CollatzSequence_C-OMP$ # 1. Terminal timing for all samples
+cd ~/uprof_examples/AMDTClassicMatMul/
+/usr/bin/time -v ./AMDTClassicMatMul-bin
+
+cd ~/uprof_examples/CollatzSequence_C-OMP/
+/usr/bin/time -v ./bin/collatz-seq-serial
+/usr/bin/time -v ./bin/collatz-seq-omp
+
+Matrix multiplication sample
+============================
+Initializing matrices
+Multiplying matrices
+
+Invoke inefficient implementation of matrix multiplication
+Elapsed time:   1.9512 sec (0.0000 sec resolution)
+	Command being timed: "./AMDTClassicMatMul-bin"
+	User time (seconds): 1.94
+	System time (seconds): 0.00
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.95
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 4716
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 817
+	Voluntary context switches: 1
+	Involuntary context switches: 32
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+Max Collatz sequence count 949 found for the number 63728127.
+	Command being timed: "./bin/collatz-seq-serial"
+	User time (seconds): 23.85
+	System time (seconds): 0.00
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:23.86
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1364
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 72
+	Voluntary context switches: 1
+	Involuntary context switches: 408
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+Max Collatz sequence count 949 found for the number 63728127.
+	Command being timed: "./bin/collatz-seq-omp"
+	User time (seconds): 273.97
+	System time (seconds): 0.66
+	Percent of CPU this job got: 1528%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:17.96
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2104
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 117
+	Voluntary context switches: 16
+	Involuntary context switches: 19469
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+kanak@terminal:~/uprof_examples/CollatzSequence_C-OMP$ 
+kanak@terminal:~/uprof_examples/CollatzSequence_C-OMP$ # Machine info
+lscpu
+
+# Source codes
+cat /opt/AMDuProf_5.2-606/Examples/AMDTClassicMatMul/AMDTClassicMatMul.cpp
+cat /opt/AMDuProf_5.2-606/Examples/CollatzSequence_C-OMP/collatz-sequence-omp.c
+
+# All reports
+cat ~/uprof_results/matmul/AMDuProf-AMDTClassicMatMul-bin-TBP_Apr-01-2026_13-30-33/report.csv
+cat ~/uprof_results/collatz/AMDuProf-collatz-seq-serial-TBP_Apr-01-2026_13-32-01/report.csv
+cat ~/uprof_results/collatz_omp/AMDuProf-collatz-seq-omp-TBP_Apr-01-2026_13-33-15/report.csv
+Architecture:                x86_64
+  CPU op-mode(s):            32-bit, 64-bit
+  Address sizes:             48 bits physical, 48 bits virtual
+  Byte Order:                Little Endian
+CPU(s):                      16
+  On-line CPU(s) list:       0-15
+Vendor ID:                   AuthenticAMD
+  Model name:                AMD Ryzen 9 6900HS with Radeon Graphics
+    CPU family:              25
+    Model:                   68
+    Thread(s) per core:      2
+    Core(s) per socket:      8
+    Socket(s):               1
+    Stepping:                1
+    Frequency boost:         enabled
+    CPU(s) scaling MHz:      26%
+    CPU max MHz:             4936.6309
+    CPU min MHz:             416.3430
+    BogoMIPS:                6587.54
+    Flags:                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt 
+                             pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3
+                              fma cx16 sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misali
+                             gnsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpb cat_l3 cdp_l3 hw_pstate
+                              ssbd mba ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a rdseed adx smap clflushopt clwb sha_ni xsa
+                             veopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local user_shstk clzero irperf xsaveerptr rdpru wbnoinvd
+                              cppc arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic v_vmsave_vmlo
+                             ad vgif v_spec_ctrl umip pku ospke vaes vpclmulqdq rdpid overflow_recov succor smca fsrm debug_swap
+Virtualization features:     
+  Virtualization:            AMD-V
+Caches (sum of all):         
+  L1d:                       256 KiB (8 instances)
+  L1i:                       256 KiB (8 instances)
+  L2:                        4 MiB (8 instances)
+  L3:                        16 MiB (1 instance)
+NUMA:                        
+  NUMA node(s):              1
+  NUMA node0 CPU(s):         0-15
+Vulnerabilities:             
+  Gather data sampling:      Not affected
+  Ghostwrite:                Not affected
+  Indirect target selection: Not affected
+  Itlb multihit:             Not affected
+  L1tf:                      Not affected
+  Mds:                       Not affected
+  Meltdown:                  Not affected
+  Mmio stale data:           Not affected
+  Old microcode:             Not affected
+  Reg file data sampling:    Not affected
+  Retbleed:                  Not affected
+  Spec rstack overflow:      Mitigation; Safe RET
+  Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+  Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+  Spectre v2:                Mitigation; Retpolines; IBPB conditional; IBRS_FW; STIBP always-on; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected
+  Srbds:                     Not affected
+  Tsa:                       Vulnerable: No microcode
+  Tsx async abort:           Not affected
+  Vmscape:                   Mitigation; IBPB before exit to userspace
+// AMDTClassicMatMul.cpp : "Textbook" implementation of matrix multiply
+// Copyright (c) 2005-2018 Advanced Micro Devices, Inc.
+
+// The purpose of this program is to demonstrate measurement
+// and analysis of program performance using AMD uProf tool.
+// All engineers are familiar with simple matrix multiplication,
+// so this example should be easy to understand.
+//
+// This implementation of matrix multiplication is a direct
+// translation of the "classic" textbook formula for matrix multiply.
+// Performance of the classic implementation is affected by an
+// inefficient data access pattern, which we should be able to
+// identify using AMD uProf tool.
+//
+// Improved implementation of matrix multiplication interchanges the nesting
+// of innermost loops to improve the data access pattern. DC (Data Cache) and
+// Data Translation Lookaside Buffer (DTLB) misses should be reduced.
+
+//  Usage:
+//      AMDTClassicMatMul       // Without any argument invokes inefficient implementation of matrix multiplication
+//      AMDTClassicMatMul -c    // Invokes classic textbook implementation of matrix multiplication
+//      AMDTClassicMatMul -i    // Invokes improved implementation of matrix multiplication
+//      AMDTClassicMatMul -h    // Display help
+//
+
+
+// Disable MS compiler warnings:
+#ifdef _MSC_VER
+    #define _CRT_SECURE_NO_WARNINGS
+#endif
+
+#ifdef WIN32
+    #include <windows.h>
+#else
+    #include <unistd.h>
+    #include <sys/types.h>
+    #include <pwd.h>
+#endif
+#include <cstdlib>
+#include <cstdio>
+#include <ctime>
+#include <string.h>
+#include <time.h>
+
+static const int ROWS = 500 ;     // Number of rows in each matrix
+static const int COLUMNS = 500 ;  // Number of columns in each matrix
+
+float matrix_a[ROWS][COLUMNS] ;    // Left matrix operand
+float matrix_b[ROWS][COLUMNS] ;    // Right matrix operand
+float matrix_r[ROWS][COLUMNS] ;    // Matrix result
+
+FILE* result_file = nullptr;
+const int AMDTMATMUL_MAX_PATH_LEN = 512;
+bool get_temp_directory(char* tempPath);
+
+void initialize_matrices()
+{
+    // Define initial contents of the matrices
+    for (int i = 0 ; i < ROWS ; i++)
+    {
+        for (int j = 0 ; j < COLUMNS ; j++)
+        {
+            matrix_a[i][j] = (float) rand() / RAND_MAX ;
+            matrix_b[i][j] = (float) rand() / RAND_MAX ;
+            matrix_r[i][j] = 0.0 ;
+        }
+    }
+}
+
+void print_result()
+{
+    // Print the result matrix
+    if (result_file)
+    {
+        for (int i = 0 ; i < ROWS ; i++)
+        {
+            for (int j = 0 ; j < COLUMNS ; j++)
+            {
+                fprintf(result_file, "%6.4f ", matrix_r[i][j]) ;
+            }
+
+            fprintf(result_file, "\n") ;
+        }
+    }
+}
+
+void classic_multiply_matrices()
+{
+    // Multiply the two matrices
+    for (int i = 0 ; i < ROWS ; i++)
+    {
+        for (int j = 0 ; j < COLUMNS ; j++)
+        {
+            float sum = 0.0 ;
+
+            for (int k = 0 ; k < COLUMNS ; k++)
+            {
+                sum = sum + matrix_a[i][k] * matrix_b[k][j] ;
+            }
+
+            matrix_r[i][j] = sum ;
+        }
+    }
+}
+
+void improved_multiply_matrices()
+{
+    // Multiply the two matrices
+    for (int i = 0 ; i < ROWS ; i++)
+    {
+        for (int k = 0; k < COLUMNS; k++)
+        {
+            for (int j = 0 ; j < COLUMNS ; j++)
+            {
+                matrix_r[i][j] = matrix_r[i][j] + matrix_a[i][k] * matrix_b[k][j] ;
+            }
+        }
+    }
+}
+
+void inefficient_multiply_matrices()
+{
+    // !!! Catch me if you can - doing some stupid things !!!
+    for (int l = 0; l < 3; l++)
+    {
+        classic_multiply_matrices();
+    }
+}
+
+void print_elapsed_time()
+{
+    double elapsed = 0.0;
+    double resolution = 0.0;
+
+    // Obtain and display elapsed execution time
+    elapsed = (double)clock() / CLOCKS_PER_SEC;
+    resolution = 1.0 / CLOCKS_PER_SEC;
+
+    if (result_file)
+    {
+        fprintf(result_file, "Elapsed time: %8.4f sec (%6.4f sec resolution)\n", elapsed, resolution) ;
+    }
+
+    printf("Elapsed time: %8.4f sec (%6.4f sec resolution)\n", elapsed, resolution) ;
+}
+
+void printUsage()
+{
+    fprintf(stderr, "AMDTClassicMatMul [-c|-i|-h]\n");
+    fprintf(stderr, "\t      Invoke inefficient implementation of matrix multiplication\n");
+    fprintf(stderr, "\t-c    Invoke classic textbook implementation of matrix multiplication\n");
+    fprintf(stderr, "\t-i    Invoke improved implementation of matrix multiplication\n");
+    fprintf(stderr, "\t-h    Display help\n");
+}
+
+
+void printHeader()
+{
+    printf("\nMatrix multiplication sample\n");
+    printf("============================\n");
+}
+
+int main(int argc, char* argv[])
+{
+    bool improved_classic = false;
+    bool classic = false;
+
+    // Parse command line arguments:
+    if (argc == 2)
+    {
+        if (! strcmp("-i", argv[1]))
+        {
+            improved_classic = true;
+        }
+        else if (! strcmp("-c", argv[1]))
+        {
+            classic = true;
+        }
+        else if (!strcmp("-h", argv[1]))
+        {
+            printUsage();
+            return (EXIT_FAILURE) ;
+        }
+    }
+
+    // Print header to the console:
+    printHeader();
+
+    // Open the result file:
+    char filePath[AMDTMATMUL_MAX_PATH_LEN] = {0};
+    get_temp_directory(filePath);
+    strcat(filePath, "AMDTClassicMatMul.txt");
+
+    if ((result_file = fopen(filePath, "w")) == nullptr)
+    {
+        fprintf(stderr, "Couldn't open result file: %s\n", filePath) ;
+        perror("AMDTClassicMatMul") ;
+        //return (EXIT_FAILURE) ;
+    }
+    else
+    {
+        fprintf(result_file, "uProf classic matrix multiplication\n") ;
+    }
+
+    // Initialize the matrices:
+    printf("Initializing matrices\n");
+    initialize_matrices() ;
+
+    // Multiply the matrices:
+    printf("Multiplying matrices\n");
+
+    // Doing some stupid things:
+    if (false == classic && false == improved_classic)
+    {
+        printf("\nInvoke inefficient implementation of matrix multiplication\n");
+        inefficient_multiply_matrices();
+    }
+    else if (true == classic)
+    {
+        printf("\nInvoke classic textbook implementation of matrix multiplication\n");
+        classic_multiply_matrices() ;
+    }
+    else if (true == improved_classic)
+    {
+        printf("\nInvoke improved implementation of matrix multiplication\n");
+        improved_multiply_matrices() ;
+    }
+    else
+    {
+        // Should never reach here
+        return (EXIT_FAILURE) ;
+    }
+
+    print_elapsed_time() ;
+
+    if (result_file)
+    {
+        fclose(result_file) ;
+    }
+}
+
+
+bool get_temp_directory(char* tempPath)
+{
+    if (tempPath == nullptr)
+    {
+        return false;
+    }
+
+    tempPath[0] = 0;
+
+#ifdef WIN32
+
+    // Get Windows TEMP directory:
+    GetEnvironmentVariableA("TEMP", tempPath, AMDTMATMUL_MAX_PATH_LEN);
+    strcat(tempPath, "\\");
+
+#else
+
+    // Get the Linux user home directory:
+    struct passwd* pw = getpwuid(getuid());
+
+    if (pw != nullptr)
+    {
+        const char* homedir = pw->pw_dir;
+        strcpy(tempPath, homedir);
+        strcat(tempPath, "/");
+    }
+    else
+    {
+        strcpy(tempPath, "/tmp/");
+    }
+
+#endif
+
+    return true;
+}
+//==================================================================================
+// Copyright (c) 2020, Advanced Micro Devices, Inc. All rights reserved.
+//
+/// \author AMD Developer Tools Team
+/// \file collatz-sequence-omp.c
+///
+//==================================================================================
+
+#include <stdio.h>
+#include <stdint.h>
+#include <omp.h>
+
+#define MAX_NUM 100000000
+
+uint32_t collatz_sequence_count(uint64_t n)
+{
+    uint32_t count = 0;
+
+    while (n != 1)
+    {
+        n = (n & 1) ? (3 * n + 1) : (n / 2);
+        ++count;
+    }
+
+    return count;
+}
+
+int main()
+{
+    uint32_t maxCount = 0;
+    uint64_t num = 0;
+
+    #pragma omp parallel for shared(maxCount, num)
+    for (uint64_t n = 2; n < MAX_NUM; ++n)
+    {
+        uint32_t count = collatz_sequence_count(n);
+
+        if (count > maxCount)
+        {
+            maxCount = count;
+            num = n;
+        }
+    }
+
+    printf("Max Collatz sequence count %d found for the number %ld.\n", maxCount, num);
+    return 0;
+}
+
+"AMD uProf (Version:5.2.606.0)"
+PERFORMANCE ANALYSIS REPORT
+
+EXECUTION
+Target Path:,"./AMDTClassicMatMul-bin"
+Command Line Arguments:
+Working Directory:,"/home/kanak/uprof_examples/AMDTClassicMatMul"
+Environment Variables:
+CPU Details:,"Family(0x19), Model(0x44), Number of Cores(16)"
+Operating System:,"Linux Ubuntu 24.04.3 LTS-64 Kernel:6.17.0-19-generic"
+Collect Command:,"./AMDuProfCLI collect --config tbp -o /home/kanak/uprof_results/matmul/ ./AMDTClassicMatMul-bin"
+Report Command:,"./AMDuProfCLI report -i /home/kanak/uprof_results/matmul/AMDuProf-AMDTClassicMatMul-bin-TBP_Apr-01-2026_13-30-33/"
+
+PROFILE DETAILS
+Profile Session Type:,"Time-based Sampling"
+Profile Scope:,"Single Application"
+CPU Mask:,"0-15"
+CPU Affinity Mask:,"0-15"
+Profile Start Time:,"Wed Apr  1 13:30:33 2026"
+Profile End Time:,"Wed Apr  1 13:30:36 2026"
+Profile Duration:,"2.558 seconds"
+Data Folder:,"/home/kanak/uprof_results/matmul/AMDuProf-AMDTClassicMatMul-bin-TBP_Apr-01-2026_13-30-33"
+Virtual Machine:,"No"
+Call Stack Sampling:,"False"
+Selected View:,"Time based hotspots"
+
+MONITORED EVENTS
+TBP Events:,Name,Interval,Description
+,"CPU_TIME","1.000 milliseconds","CPU Time is the time in which the CPU core is executing the code."
+
+
+APPLICATION PERFORMANCE SNAPSHOT
+Number Of Threads,"1"
+
+
+"10 HOTTEST FUNCTIONS (Sort Event - CPU_TIME)"
+FUNCTION,"CPU_TIME" (seconds),Module
+"classic_multiply_matrices()",1.9480,"/home/kanak/uprof_examples/AMDTClassicMatMul/AMDTClassicMatMul-bin"
+"initialize_matrices()",0.0030,"/home/kanak/uprof_examples/AMDTClassicMatMul/AMDTClassicMatMul-bin"
+"__random",0.0020,"/usr/lib/x86_64-linux-gnu/libc.so.6"
+"zap_present_ptes.constprop.0",0.0010,"[kernel.kallsyms]_text"
+"[PLT.SEC]",0.0010,"/home/kanak/uprof_examples/AMDTClassicMatMul/AMDTClassicMatMul-bin"
+"version_check_doit",0.0010,"/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+"rand",0.0010,"/usr/lib/x86_64-linux-gnu/libc.so.6"
+"random_r",0.0010,"/usr/lib/x86_64-linux-gnu/libc.so.6"
+
+"10 HOTTEST PROCESSES (Sort Event - CPU_TIME)"
+PROCESS,"CPU_TIME" (seconds)
+"AMDTClassicMatM (PID:20709)",1.9580
+
+"10 HOTTEST MODULES (Sort Event - CPU_TIME)"
+MODULE,"CPU_TIME" (seconds)
+"/home/kanak/uprof_examples/AMDTClassicMatMul/AMDTClassicMatMul-bin",1.9520
+"/usr/lib/x86_64-linux-gnu/libc.so.6",0.0040
+"[kernel.kallsyms]_text",0.0010
+"/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",0.0010
+
+"10 HOTTEST THREADS (Sort Event - CPU_TIME)"
+THREAD,"CPU_TIME" (seconds),THREAD ID
+"AMDTClassicMatM (PID:20709)",1.9580,"20709"
+"AMD uProf (Version:5.2.606.0)"
+PERFORMANCE ANALYSIS REPORT
+
+EXECUTION
+Target Path:,"./bin/collatz-seq-serial"
+Command Line Arguments:
+Working Directory:,"/home/kanak/uprof_examples/CollatzSequence_C-OMP"
+Environment Variables:
+CPU Details:,"Family(0x19), Model(0x44), Number of Cores(16)"
+Operating System:,"Linux Ubuntu 24.04.3 LTS-64 Kernel:6.17.0-19-generic"
+Collect Command:,"./AMDuProfCLI collect --config tbp -o /home/kanak/uprof_results/collatz/ ./bin/collatz-seq-serial"
+Report Command:,"./AMDuProfCLI report -i /home/kanak/uprof_results/collatz/AMDuProf-collatz-seq-serial-TBP_Apr-01-2026_13-32-01/"
+
+PROFILE DETAILS
+Profile Session Type:,"Time-based Sampling"
+Profile Scope:,"Single Application"
+CPU Mask:,"0-15"
+CPU Affinity Mask:,"0-15"
+Profile Start Time:,"Wed Apr  1 13:32:01 2026"
+Profile End Time:,"Wed Apr  1 13:32:27 2026"
+Profile Duration:,"25.593 seconds"
+Data Folder:,"/home/kanak/uprof_results/collatz/AMDuProf-collatz-seq-serial-TBP_Apr-01-2026_13-32-01"
+Virtual Machine:,"No"
+Call Stack Sampling:,"False"
+Selected View:,"Time based hotspots"
+
+MONITORED EVENTS
+TBP Events:,Name,Interval,Description
+,"CPU_TIME","1.000 milliseconds","CPU Time is the time in which the CPU core is executing the code."
+
+
+APPLICATION PERFORMANCE SNAPSHOT
+Number Of Threads,"1"
+
+
+"10 HOTTEST FUNCTIONS (Sort Event - CPU_TIME)"
+FUNCTION,"CPU_TIME" (seconds),Module
+"collatz_sequence_count",24.4810,"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-serial"
+"main",0.1850,"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-serial"
+"zap_pte_range",0.0010,"[kernel.kallsyms]_text"
+"_raw_spin_unlock_irq",0.0010,"[kernel.kallsyms]_text"
+"_dl_start",0.0010,"/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+
+"10 HOTTEST PROCESSES (Sort Event - CPU_TIME)"
+PROCESS,"CPU_TIME" (seconds)
+"collatz-seq-ser (PID:20824)",24.6690
+
+"10 HOTTEST MODULES (Sort Event - CPU_TIME)"
+MODULE,"CPU_TIME" (seconds)
+"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-serial",24.6660
+"[kernel.kallsyms]_text",0.0020
+"/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",0.0010
+
+"10 HOTTEST THREADS (Sort Event - CPU_TIME)"
+THREAD,"CPU_TIME" (seconds),THREAD ID
+"collatz-seq-ser (PID:20824)",24.6690,"20824"
+"AMD uProf (Version:5.2.606.0)"
+PERFORMANCE ANALYSIS REPORT
+
+EXECUTION
+Target Path:,"./bin/collatz-seq-omp"
+Command Line Arguments:
+Working Directory:,"/home/kanak/uprof_examples/CollatzSequence_C-OMP"
+Environment Variables:
+CPU Details:,"Family(0x19), Model(0x44), Number of Cores(16)"
+Operating System:,"Linux Ubuntu 24.04.3 LTS-64 Kernel:6.17.0-19-generic"
+Collect Command:,"./AMDuProfCLI collect --config tbp -o /home/kanak/uprof_results/collatz_omp/ ./bin/collatz-seq-omp"
+Report Command:,"./AMDuProfCLI report -i /home/kanak/uprof_results/collatz_omp/AMDuProf-collatz-seq-omp-TBP_Apr-01-2026_13-33-15/"
+
+PROFILE DETAILS
+Profile Session Type:,"Time-based Sampling"
+Profile Scope:,"Single Application"
+CPU Mask:,"0-15"
+CPU Affinity Mask:,"0-15"
+Profile Start Time:,"Wed Apr  1 13:33:15 2026"
+Profile End Time:,"Wed Apr  1 13:33:20 2026"
+Profile Duration:,"4.559 seconds"
+Data Folder:,"/home/kanak/uprof_results/collatz_omp/AMDuProf-collatz-seq-omp-TBP_Apr-01-2026_13-33-15"
+Virtual Machine:,"No"
+Call Stack Sampling:,"False"
+Selected View:,"Time based hotspots"
+
+MONITORED EVENTS
+TBP Events:,Name,Interval,Description
+,"CPU_TIME","1.000 milliseconds","CPU Time is the time in which the CPU core is executing the code."
+
+
+APPLICATION PERFORMANCE SNAPSHOT
+Number Of Threads,"16"
+
+
+"10 HOTTEST FUNCTIONS (Sort Event - CPU_TIME)"
+FUNCTION,"CPU_TIME" (seconds),Module
+"collatz_sequence_count",56.0800,"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-omp"
+"main._omp_fn.0",0.3160,"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-omp"
+"libgomp.so.1.0.0!0x258a6",0.0630,"/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0"
+"libgomp.so.1.0.0!0x258a2",0.0160,"/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0"
+"_raw_spin_unlock_irqrestore",0.0050,"[kernel.kallsyms]_text"
+"libgomp.so.1.0.0!0x256c6",0.0050,"/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0"
+"handle_softirqs",0.0010,"[kernel.kallsyms]_text"
+"zap_present_ptes.constprop.0",0.0010,"[kernel.kallsyms]_text"
+"change_protection_range",0.0010,"[kernel.kallsyms]_text"
+"libgomp.so.1.0.0!0x258a9",0.0010,"/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0"
+
+"10 HOTTEST PROCESSES (Sort Event - CPU_TIME)"
+PROCESS,"CPU_TIME" (seconds)
+"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-omp (PID:20928)",56.4900
+
+"10 HOTTEST MODULES (Sort Event - CPU_TIME)"
+MODULE,"CPU_TIME" (seconds)
+"/home/kanak/uprof_examples/CollatzSequence_C-OMP/bin/collatz-seq-omp",56.3960
+"/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0",0.0860
+"[kernel.kallsyms]_text",0.0080
+
+"10 HOTTEST THREADS (Sort Event - CPU_TIME)"
+THREAD,"CPU_TIME" (seconds),THREAD ID
+"Thread-20945 (PID:20928)",3.7020,"20945"
+"Thread-20946 (PID:20928)",3.6850,"20946"
+"Thread-20940 (PID:20928)",3.6780,"20940"
+"Thread-20939 (PID:20928)",3.6260,"20939"
+"Thread-20936 (PID:20928)",3.6130,"20936"
+"Thread-20938 (PID:20928)",3.5700,"20938"
+"Thread-20947 (PID:20928)",3.5560,"20947"
+"Thread-20941 (PID:20928)",3.5340,"20941"
+"Thread-20944 (PID:20928)",3.5290,"20944"
+"Thread-20934 (PID:20928)",3.5280,"20934"kanak@terminal:~/uprof_examples/CollatzSequence_C-OMP$ 
+

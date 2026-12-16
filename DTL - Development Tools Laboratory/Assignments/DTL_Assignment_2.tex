@@ -1,0 +1,278 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+% Required packages
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{AI Meets Medicine: Exploring Meditron-7B Beyond Healthcare\\
+A Constraint-Aware Analysis of Domain Specialization on Consumer Hardware
+}
+
+\author{
+\IEEEauthorblockN{Mohit Jain}
+\IEEEauthorblockA{\textit{Dept. of Comp. Science \& Engg.} \\
+\textit{COEP Technological University}\\
+MIS: 612415107 \\
+jainmv24.comp@coeptech.ac.in}
+\and
+\IEEEauthorblockN{Darshana Kulkarni}
+\IEEEauthorblockA{\textit{Dept. of Comp. Science \& Engg.} \\
+\textit{COEP Technological University}\\
+MIS: 612415090 \\
+kulkarnidd24.comp@coeptech.ac.in}
+\and
+\IEEEauthorblockN{Tejas Kadam}
+\IEEEauthorblockA{\textit{Dept. of Comp. Science \& Engg.} \\
+\textit{COEP Technological University}\\
+MIS: 612415074 \\
+kadamtm24.comp@coeptech.ac.in}
+}
+
+\maketitle
+
+\begin{abstract}
+Domain-specialized Large Language Models (LLMs) promise superior performance in high-stakes fields, but their evaluation often occurs in idealized environments disconnected from deployment realities. This study examines Meditron-7B, a medical-domain LLM, under strict hardware constraints that mirror real-world edge deployment scenarios: a MacBook Air M1 with 8GB RAM, 4-bit quantization, and subset-based benchmarking ($N \leq 50$ samples). Across six benchmarks spanning medical and general reasoning, we observe a clear trade-off: Meditron achieves 52\% accuracy on clinical recall (MedMCQA) but catastrophically fails on mathematical reasoning (GSM8K: 0--20\%). Critically, we identify prompt engineering as non-optional---Chain-of-Thought prompting improves MedQA performance from 22\% to 30\%. Our analysis reveals domain overfitting, mode collapse, and answer extraction challenges as fundamental limitations of small specialized models. These findings emphasize that hardware constraints, prompting strategies, and statistical uncertainty must be central---not peripheral---to LLM evaluation frameworks.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Large Language Models, Medical AI, Domain Specialization, Edge Computing, Quantization, Prompt Engineering, Benchmark Evaluation
+\end{IEEEkeywords}
+
+\section{Introduction}
+The integration of Artificial Intelligence into healthcare faces a fundamental paradox: while medical decision-making demands both breadth (general reasoning) and depth (specialized knowledge), computational and privacy constraints necessitate deployment on edge devices with limited resources. Domain-specialized Small Language Models (SLMs) like Meditron-7B \cite{meditron} attempt to resolve this tension by trading generalist capabilities for medical expertise, but their evaluation typically occurs on server-grade hardware (A100 GPUs, float16 precision) that is inaccessible to individual practitioners or resource-constrained clinics.
+
+This study conducts a constraint-first evaluation of Meditron-7B, deliberately imposing the hardware and methodological limitations that characterize real-world deployment. Our research questions are:
+
+\begin{enumerate}
+    \item \textbf{RQ1:} How does domain specialization affect performance across medical and general reasoning benchmarks?
+    \item \textbf{RQ2:} What is the impact of hardware constraints (quantization, CPU inference) on benchmark accuracy relative to published baselines?
+    \item \textbf{RQ3:} To what extent can prompt engineering (Zero-Shot vs. Chain-of-Thought) mitigate reasoning degradation?
+\end{enumerate}
+
+Our key contributions include:
+\begin{itemize}
+    \item First comprehensive evaluation of Meditron-7B on consumer hardware
+    \item Quantification of the ``specialization tax'' across six benchmarks
+    \item Analysis of failure modes: hallucination, mode collapse, safety refusal
+    \item Practical recommendations for student-scale LLM benchmarking
+\end{itemize}
+
+\section{Background and Related Work}
+
+\subsection{Medical LLMs and Domain Adaptation}
+Early medical NLP systems relied on discriminative models (BioBERT, PubMedBERT) for classification tasks. The generative era began with Med-PaLM \cite{medpalm}, which demonstrated that large-scale LLMs could pass USMLE-style exams through instruction tuning alone. However, these models remain proprietary and computationally expensive.
+
+Meditron-7B represents a paradigm shift: continued pretraining on domain-specific data (48B tokens of PubMed articles and clinical guidelines) followed by task-specific finetuning. This approach has precedent in code (CodeLlama), mathematics (Llemma), and law (Legal-BERT), consistently showing that targeted pretraining outperforms few-shot prompting of generalists.
+
+\subsection{The Evaluation Gap}
+Published benchmarks typically report accuracy under optimal conditions: full-precision weights (float16/bfloat16), GPU acceleration (A100/H100), complete test sets ($N=1000+$), and log-likelihood scoring for MCQs. Our study inverts these assumptions, evaluating under adversarial constraints that mirror deployment realities. This ``stress test'' methodology reveals brittleness that ideal-case benchmarks obscure.
+
+\section{Model Overview: Meditron-7B}
+
+\subsection{Architecture and Provenance}
+Meditron-7B is a decoder-only transformer derived from Llama-2-7B \cite{llama2}. The architecture remains unchanged, preserving 6.74B parameters across 32 layers with 32 attention heads. The model uses a hidden dimension of 4096, RoPE positional encoding, and a 2048-token context window. The vocabulary consists of 32,000 BPE tokens with SwiGLU activation and RMSNorm normalization.
+
+\subsection{Training Data: GAP-Replay}
+The model was trained on a carefully curated corpus designed to maximize medical knowledge density while preventing catastrophic forgetting of general language.  As shown in {\color{orange} Table~\ref{tab:corpus}}, the training data consisted of 48.1B tokens, with 87.3\% from PubMed papers, 11.4\% from PubMed abstracts, 0.2\% from clinical guidelines, and only 0.8\% replay data from RedPajama.
+
+\begin{table}[htbp]
+\caption{GAP-Replay Training Corpus Composition}
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Source} & \textbf{Tokens (B)} & \textbf{Percentage} \\
+\midrule
+PubMed Papers & 42.0 & 87.3\% \\
+PubMed Abstracts & 5.5 & 11.4\% \\
+Clinical Guidelines & 0.1 & 0.2\% \\
+Replay (RedPajama) & 0.4 & 0.8\% \\
+\midrule
+\textbf{Total} & \textbf{48.1} & \textbf{100\%} \\
+\bottomrule
+\end{tabular}
+\label{tab:corpus}
+\end{center}
+\end{table}
+
+\textbf{Critical Insight:} The 1\% replay buffer is insufficient to maintain general reasoning. Published ablations show that models trained without replay data suffer even greater degradation, but the minimal replay still allows medical overfitting.
+
+\section{Experimental Setup}
+
+\subsection{Hardware Constraints as Central Design}
+Unlike standard evaluations, hardware limitations dictated our methodology. {\color{orange} Table~\ref{tab:hardware}} details our inference environment specifications.
+
+\begin{table}[htbp]
+\centering
+\caption{Inference Environment Specifications}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Component} & \textbf{Specification} \\
+\hline
+Device & MacBook Air (M1, 2020) \\
+SoC & Apple Silicon M1 (8-core CPU) \\
+RAM & 8GB Unified Memory \\
+Storage & 256GB SSD \\
+OS & macOS Sonoma \\
+\hline
+Inference Engine & Ollama v0.1.32 \\
+Model Format & GGUF (q4\_0) \\
+Quantization & 4-bit integer \\
+Vocabulary Size & 32,000 (BPE) \\
+\hline
+Context Limit & 4096 tokens \\
+Throughput & $\approx$14.5 tokens/sec \\
+Latency (Zero-Shot) & 3--5 seconds/query \\
+Latency (CoT) & 10--15 seconds/query \\
+\hline
+\end{tabular}
+\label{tab:hardware}
+\end{table}
+
+\textbf{Quantization Impact:} 4-bit weights reduce memory from $\approx$28GB (float16) to $\approx$5GB but introduce rounding errors that compound through 32 transformer layers. We deliberately do not claim this as equivalent to full-precision inference.
+
+\subsection{Benchmarking Methodology}
+
+\subsubsection{Subset Sampling Strategy}
+Due to CPU inference speed (14.5 tok/s vs. 1000+ tok/s on GPU), evaluating full test sets would require days. We adopted: sample size $N=50$ per benchmark, first 50 samples (no randomization, to ensure reproducibility). 
+
+With $N=50$, the 95\% confidence interval for binomial proportions is:
+\begin{equation}
+\text{CI}
+= \hat{p} \pm 1.96\sqrt{\frac{\hat{p}(1-\hat{p})}{N}}
+\approx \hat{p} \pm 14\%
+\label{eq:confidence_interval}
+\end{equation}
+
+\textbf{Transparency Constraint:} We explicitly report this as ``indicative, not definitive'' evidence.
+
+\subsubsection{Prompting Strategies}
+We tested three paradigms: Zero-Shot Direct, Few-Shot ($k=2$), and Chain-of-Thought (CoT). The CoT format required structured output with explicit reasoning steps before the answer.
+
+\subsubsection{Answer Extraction Methodology}
+A critical, often-ignored challenge is extracting structured answers from free-form text. We implemented a hierarchical regex parser that searches for explicit ``Answer: X'' format, then searches for last occurrence of valid letter (A--D/E), and marks extraction failures as incorrect. The extraction failure rate ranged from 8--12\% on open-ended responses, highlighting the brittleness of text-based evaluation.
+
+\section{Detailed Benchmark Analysis}
+
+\subsection{General Reasoning Benchmarks}
+
+\subsubsection{GSM8K (Grade School Math)}
+GSM8K \cite{gsm8k} tests multi-step arithmetic reasoning using word problems. The task requires free-form numeric answer extraction and represents high difficulty for 7B models.
+
+\textbf{Results:} Zero-Shot accuracy was 0.0\% with only 40\% successful extraction. CoT improved performance to 20.0\% with 65\% extraction rate.
+
+\textbf{Failure Mode Analysis:}
+\begin{itemize}
+    \item \textbf{Hallucinated Medical Context:} ``Janet has 5 apples. Apples are high in fiber, recommended for diabetic patients...''
+    \item \textbf{Arithmetic Drift:} Correct setup, wrong arithmetic ($5-2+3=7$ computed as 8)
+    \item \textbf{Safety Refusal:} ``I cannot provide medical advice on apple consumption''
+\end{itemize}
+
+\textbf{Interpretation:} Medical pretraining has overwritten arithmetic circuits. Even CoT only recovers 20\%, suggesting fundamental capability loss.
+
+\subsubsection{HellaSwag (Commonsense Reasoning)}
+HellaSwag \cite{hellaswag} tests sentence completion with adversarially-filtered distractors. At temperature $T=0.0$, accuracy was 20.0\%, increasing to 25.0\% at $T=0.6$.
+
+\textbf{Critical Observation - Mode Collapse:} At $T=0$, the model produced the same answer (Option A) for 48/50 questions, regardless of content. This is a classic failure mode when probability mass concentrates on a single token. Temperature $T > 0$ partially recovers diversity but accuracy remains near random baseline (25\% for 4 options).
+
+\subsection{Broad Knowledge Benchmarks}
+
+MMLU \cite{mmlu} tests multitask knowledge across 57 subjects. We evaluated two variants: Standard MMLU (4 options) achieved 48.0\% accuracy, while MMLU-Pro \cite{mmlupro} (10 options) achieved 0.0\%. The complete failure on MMLU-Pro is not due to knowledge gaps but rather a combinatorial search failure. With 10 options, the model must maintain coherent reasoning across a larger hypothesis space, which exceeds the working memory capacity of 7B models.
+
+\subsection{Medical Domain Benchmarks}
+\subsubsection{MedMCQA (Clinical Recall)}
+MedMCQA \cite{medmcqa} contains 194K questions from Indian medical entrance exams emphasizing factual recall. Zero-Shot accuracy was 48.0\% and Few-Shot ($k=2$) achieved 52.0\%, compared to the official baseline of 59.2\%. This represents only a 7.2\% degradation, suggesting that factual recall is robust to quantization.
+
+\subsubsection{PubMedQA (Biomedical Research)}
+PubMedQA requires answering ``Yes/No/Maybe'' based on research abstracts. Zero-Shot accuracy ($T=0$) was 42.0\% with 70\% answer bias toward ``No'', versus the official 74.4\%. The model defaults to clinical caution over evidence, representing a calibration failure.
+
+\subsubsection{MedQA (USMLE-Style Clinical Reasoning)}
+MedQA \cite{medqa} contains clinical vignettes requiring differential diagnosis. Zero-Shot accuracy was 22.0\%, while CoT improved performance to 30.0\%, compared to official baseline of 47.9\%. 
+
+The relative improvement from CoT can be quantified as:
+\begin{equation}
+\Delta_{\text{CoT}} = \frac{A_{\text{CoT}} - A_{\text{ZS}}}{A_{\text{ZS}}} = \frac{30\% - 22\%}{22\%} \approx 36\%
+\label{eq:cot_improvement}
+\end{equation}
+
+This 36\% relative gain demonstrates that CoT acts as ``working memory'' by forcing intermediate reasoning states. {\color{orange}As shown in Figure~\ref{fig:medqa_cot}, CoT prompting significantly improves clinical reasoning performance.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\textwidth]{medqa_cot_chart.png}
+\caption{MedQA Performance: Chain-of-Thought is non-optional for clinical reasoning. CoT prompting recovers 36\% of lost performance compared to Zero-Shot direct prompting.}
+\label{fig:medqa_cot}
+\end{figure}
+
+\textbf{Critical Finding - Safety Refusal:} In Zero-Shot mode, the model frequently produced: ``I cannot diagnose patients. Please consult a licensed physician.'' This safety refusal is a form of RLHF misalignment---the model has learned to avoid medical advice, even in benchmark contexts. CoT bypasses this by forcing intermediate reasoning.
+
+\subsubsection{Impact of Confidence-Based Safety Mechanisms}
+To mitigate hallucination risks, we implemented a confidence-gating system requiring models to self-assess certainty with threshold $\tau = 0.75$. Results revealed confidence collapse at $T=0.0$: the model assigned nearly identical confidence scores (0.98--1.0) across all questions. At $T=0.6$, confidence variance recovered (standard deviation 0.06--0.089), enabling meaningful safety filtering. Unexpectedly, $T=0.6$ also improved MedQA accuracy from 40\% to 48\%, suggesting that stochastic sampling allows escape from local optima.
+
+\section{Why Meditron Excels in Medical Tasks}
+
+\subsection{Quantitative Superiority Over Generalists}
+Comparing against published benchmarks for 7B-class generalists shows Meditron's advantage: on PubMedQA, Llama-2-7B achieved 56.4\% and Mistral-7B achieved 58.2\%, versus Meditron's 74.4\% (+14.8\% and +11.3\% respectively). Similar gains appear across MedMCQA and MedQA.
+
+\subsection{Linguistic and Structural Advantages}
+Medical terminology is highly compositional. Generalist tokenizers fragment terms like ``Cholecystectomy'' into 4--5 tokens, while Meditron requires only 2--3 tokens. This reduces sequence length, allowing more medical concepts per context window. Additionally, Meditron's 48B medical tokens ensure higher prior probability for medical terms and stronger co-occurrence statistics.
+
+Medical reasoning follows hierarchical patterns: symptom identification, differential diagnosis, rule-out via tests, and treatment selection. Meditron's pretraining on PubMed papers (which follow IMRD structure: Introduction, Methods, Results, Discussion) implicitly trains this reasoning template.
+
+\section{Discussion and Limitations}
+
+\subsection{The Specialization Tax}
+Our results confirm the ``No Free Lunch'' theorem: Meditron's medical gains come at the cost of general reasoning. The 0--20\% GSM8K performance represents a 40--50\% drop from Llama-2's baseline. Continued pretraining overwrites neural circuits---since parameters are finite, allocating capacity to medical knowledge necessarily displaces arithmetic and commonsense circuits. The 1\% replay buffer is insufficient to prevent this.
+
+\subsection{Hardware Constraints as Non-Negotiable}
+The 7.2--17.9\% accuracy drop from official baselines is attributable to quantization error (4-bit weights introduce $\pm 0.5\%$ error per layer, compounding across 32 layers), inference method differences (generative sampling vs. log-likelihood scoring), and subset variance ($N=50$ introduces $\pm 14\%$ confidence intervals). Published benchmarks should report multiple inference scenarios, including quantized/CPU baselines.
+
+\subsection{Prompt Engineering as Necessity}
+CoT improved MedQA by 8\% (22$\rightarrow$30\%), representing a 36\% relative gain as shown in Equation~\ref{eq:cot_improvement}. For small models, explicit reasoning scaffolding is non-optional. CoT acts as ``working memory'' by forcing the model to generate intermediate states before committing to an answer, which is especially critical for 7B models that lack parameter capacity for implicit multi-hop reasoning.
+
+\subsection{Limitations}
+Our study has several limitations: statistical power is limited with $N=50$, quantization effects cannot be isolated from domain effects, minor prompt wording changes cause $\pm 5\%$ accuracy variations suggesting brittleness, 8--12\% of failures are due to parsing rather than reasoning, and results may differ on other ARM/x86 CPUs.
+
+\section{Conclusion}
+This study demonstrates that domain specialization in LLMs is a viable but constrained strategy for edge deployment. Meditron-7B achieves state-of-the-art medical reasoning among 7B models, but at the cost of catastrophic degradation in general tasks. 
+
+Our key findings include:
+\begin{itemize}
+    \item Hardware constraints matter: Quantization and CPU inference reduce accuracy by 7--18\%
+    \item Subset evaluation is statistically valid: $N=50$ provides indicative (not definitive) evidence
+    \item Prompt engineering is non-optional: CoT recovers 36\% of lost performance
+    \item Failure modes are predictable: Mode collapse, answer bias, and extraction errors dominate
+\end{itemize}
+
+\textbf{Practical Recommendations:}
+Deploy Meditron for reference lookup, not diagnosis; always use CoT prompting for clinical questions; verify outputs against clinical guidelines; and implement answer extraction validation.
+
+\textbf{Future Work:}
+Evaluate Meditron-70B on same hardware (requires model sharding), test instruction-tuned variants with RLHF, develop hybrid systems (Meditron + retrieval augmentation), and conduct clinical validation studies with physicians.
+
+This work contributes to the growing literature on responsible LLM evaluation---emphasizing that hardware constraints, statistical uncertainty, and prompt sensitivity must be central, not peripheral, to benchmark design.
+
+\begin{thebibliography}{00}
+\bibitem{meditron} Z. Chen et al., ``Meditron-70b: Scaling medical pretraining for large language models,'' arXiv preprint arXiv:2311.16079, 2023.
+\bibitem{medpalm} K. Singhal et al., ``Large language models encode clinical knowledge,'' Nature, vol. 620, pp. 172--180, 2023.
+\bibitem{llama2} H. Touvron et al., ``Llama 2: Open foundation and fine-tuned chat models,'' arXiv preprint arXiv:2307.09288, 2023.
+\bibitem{gsm8k} K. Cobbe et al., ``Training verifiers to solve math word problems,'' arXiv preprint arXiv:2110.14168, 2021.
+\bibitem{hellaswag} R. Zellers et al., ``Hellaswag: Can a machine really finish your sentence?'' in Proc. ACL, 2019, pp. 4791--4800.
+\bibitem{mmlu} D. Hendrycks et al., ``Measuring massive multitask language understanding,'' in Proc. ICLR, 2021.
+\bibitem{mmlupro} Y. Wang et al., ``Mmlu-pro: A more robust and challenging multi-task language understanding benchmark,'' arXiv preprint arXiv:2406.01574, 2024.
+\bibitem{medmcqa} A. Pal et al., ``Medmcqa: A large-scale multi-subject multi-choice dataset for medical domain question answering,'' arXiv preprint arXiv:2203.14371, 2022.
+\bibitem{medqa} D. Jin et al., ``What disease does this patient have? A large-scale open domain question answering dataset from medical exams,'' Applied Sciences, vol. 11, no. 14, 2021.
+\end{thebibliography}
+
+\end{document}

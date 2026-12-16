@@ -1,0 +1,1582 @@
+\documentclass[12pt,a4paper]{article}
+
+%---------- PACKAGES ----------
+\usepackage[a4paper, top=1in, bottom=1in, left=1in, right=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{mdframed}
+\usepackage{textcomp}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{makecell}
+\usepackage{etoolbox}
+\usepackage{tocloft}
+ \usepackage{needspace}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{caption}
+\captionsetup[lstlisting]{position=bottom}
+\captionsetup[figure]{list=false}
+\captionsetup[table]{list=false}
+
+%---------- HEADER / FOOTER ----------
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt}
+\rhead{\small Computer Organization -- Assignment 2}
+\lhead{\small Tejas Kadam \textbar\ MIS: 612415074}
+\cfoot{\thepage}
+
+%---------- COLOURS ----------
+\definecolor{codebg}{rgb}{0.96,0.96,0.96}
+\definecolor{codegreen}{rgb}{0,0.55,0}
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codeblue}{rgb}{0,0,0.75}
+\definecolor{codered}{rgb}{0.75,0,0}
+
+%---------- LISTINGS STYLE ----------
+\lstdefinestyle{Cstyle}{
+  language=C,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries\color{codeblue},
+  commentstyle=\itshape\color{codegreen},
+  stringstyle=\color{codered},
+  numberstyle=\tiny\color{codegray},
+  numbers=left,
+  stepnumber=1,
+  numbersep=8pt,
+  frame=single,
+  framerule=0.5pt,
+  rulecolor=\color{gray!60},
+  breaklines=true,
+  breakatwhitespace=false,
+  keepspaces=true,
+  columns=flexible,
+  showstringspaces=false,
+  captionpos=b,
+}
+
+\lstdefinestyle{Bashstyle}{
+  language=bash,
+  backgroundcolor=\color{black!88},
+  basicstyle=\ttfamily\small\color{white},
+  keywordstyle=\color{yellow},
+  commentstyle=\color{green!70},
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  stepnumber=1,
+  numbersep=8pt,
+  frame=single,
+  framerule=0pt,
+  breaklines=true,
+  keepspaces=true,
+  columns=flexible,
+  showstringspaces=false,
+  captionpos=b,
+}
+
+\lstset{
+  style=Cstyle,
+  aboveskip=3pt,
+  belowskip=3pt
+}
+\AtBeginEnvironment{lstlisting}{\Needspace{10\baselineskip}}
+\newcommand{\safeincludegraphics}[2][]{%
+  \IfFileExists{\detokenize{#2}}{%
+    \includegraphics[#1]{\detokenize{#2}}%
+  }{%
+    \fbox{%
+      \parbox[c][0.22\textheight][c]{0.92\textwidth}{%
+        \centering
+        Missing image: \texttt{\detokenize{#2}}%
+      }%
+    }%
+  }%
+}
+
+%---------- SECTION FORMATTING ----------
+\titleformat{\section}[block]
+  {\normalfont\Large\bfseries}{\thesection}{1em}{}
+
+\titleformat{\subsection}[block]
+  {\normalfont\large\bfseries}{\thesubsection}{1em}{}
+
+\titleformat{\subsubsection}[block]
+  {\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+\titlespacing*{\section}{0pt}{12pt}{8pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{6pt}{3pt}
+
+\pretocmd{\section}{\clearpage}{}{}
+
+%---------- TOC STYLING ----------
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+
+%---------- HYPERREF ----------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!70!black,
+  urlcolor=blue!70!black,
+  bookmarksnumbered=true,
+}
+
+%==========================================================
+\begin{document}
+%==========================================================
+
+%---------- TITLE PAGE ----------
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+
+  {\LARGE\bfseries COEP Technological University\\[0.2cm]}
+  {\large (A Unitary Public University of Government of Maharashtra) \par}
+
+  \vspace{0.8cm}
+  \rule{\linewidth}{1pt}\\[0.5cm]
+
+  {\fontsize{22}{26}\selectfont\bfseries Computer Organization\par}
+  \vspace{0.3cm}
+  {\Large\bfseries Assignment No.\ 2\par}
+  \vspace{0.4cm}
+  {\large\bfseries Performance Analysis of Matrix Multiplication\\[0.2cm]
+  Using the Linux \texttt{perf} Profiling Tool\par}
+
+  \vspace{0.4cm}
+  \rule{\linewidth}{1pt}
+
+  \vspace{1.5cm}
+
+  \begin{tabular}{@{}r l@{}}
+    \textbf{Name}        & :\quad \textsc{Tejas Kadam}       \\[6pt]
+    \textbf{MIS Number}  & :\quad 612415074                  \\[6pt]
+    \textbf{Department}  & :\quad Computer Engineering       \\[6pt]
+    \textbf{Year}        & :\quad Second Year                \\[6pt]
+    \textbf{Div}         & :\quad Division I                 \\[6pt]
+    \textbf{Subject}     & :\quad Computer Organization      \\[6pt]
+    \textbf{Date}        & :\quad \today                     \\
+  \end{tabular}
+
+  \vfill
+  {\large COEP Technological University, Pune -- 411005\par}
+\end{titlepage}
+
+%---------- PAGE COUNTER RESET ----------
+\setcounter{page}{2}
+\onehalfspacing
+
+%---------- TABLE OF CONTENTS ----------
+\tableofcontents
+\thispagestyle{fancy}
+
+%==========================================================
+\section{Aim}
+%==========================================================
+
+The aim of this assignment is to study and analyse the performance characteristics of
+eight different implementations of $1024 \times 1024$ integer matrix multiplication using
+the Linux \texttt{perf} profiling tool. The implementations studied are:
+
+\begin{enumerate}
+  \item \textbf{Row-wise Naive} -- standard triple-nested loop (\texttt{i-j-k} order)
+  \item \textbf{Column-wise Naive} -- standard triple-nested loop (\texttt{j-i-k} order)
+  \item \textbf{Row-wise Tiled (TILE\_SIZE = 16)} -- cache-blocked, row-first outer loop
+  \item \textbf{Column-wise Tiled (TILE\_SIZE = 16)} -- cache-blocked, column-first outer loop
+  \item \textbf{Row-wise Tiled (TILE\_SIZE = 32)} -- cache-blocked, row-first, larger block
+  \item \textbf{Column-wise Tiled (TILE\_SIZE = 32)} -- cache-blocked, column-first, larger block
+  \item \textbf{Row-wise Tiled (TILE\_SIZE = 64)} -- cache-blocked, row-first, largest block
+  \item \textbf{Column-wise Tiled (TILE\_SIZE = 64)} -- cache-blocked, column-first, largest block
+\end{enumerate}
+
+Due to hardware PMU limitations on virtualised environments, profiling was performed on
+\textbf{two different machines} accessed via SSH:
+
+\begin{itemize}
+  \item \textbf{Machine A -- AArch64 VM:} A UTM virtual machine running Linux on a MacBook Air M1
+        (host: \texttt{siffo@siffoserver}). Hardware cache-miss PMU counters are
+        \emph{not exposed} by the hypervisor on this platform.
+  \item \textbf{Machine B -- x86-64 Laptop:} A native Linux laptop (user: \texttt{tanushri}),
+        with full hardware PMU access including \texttt{cache-misses} counters.
+\end{itemize}
+
+The study aims to:
+\begin{itemize}
+  \item Understand how \textbf{memory access patterns} (row-wise vs.\ column-wise) affect
+        cache behaviour and runtime.
+  \item Learn to interpret hardware performance counters using \texttt{perf}.
+  \item Demonstrate that algorithmic complexity alone does not determine real-world performance;
+        \textbf{cache locality} is equally important.
+  \item Compare the effect of tile sizes (16, 32, 64) on execution time and cache-miss rate
+        across both architectures.
+\end{itemize}
+
+%==========================================================
+\section{Tools and Installation Steps}
+%==========================================================
+
+\subsection{Hardware and Software Environment}
+
+All programs were compiled and executed on an \textbf{AArch64 (ARM64)} Linux machine
+(hostname: \texttt{siffoserver}), confirmed by the presence of \texttt{ld-linux-aarch64.so.1}
+in the \texttt{perf report} output. The GNU C Compiler (\texttt{gcc}) was used with the
+\texttt{-O0} flag (no optimisations).
+
+\subsection{Installing \texttt{perf}}
+
+The \texttt{perf} tool is part of the Linux kernel's performance monitoring subsystem.
+It can be installed on Ubuntu/Debian as follows:
+
+\begin{lstlisting}[style=Bashstyle, caption={Installing \texttt{perf} on Ubuntu/Debian}]
+sudo apt-get update
+sudo apt-get install linux-tools-common linux-tools-generic
+\end{lstlisting}
+
+Verify the installation:
+
+\begin{lstlisting}[style=Bashstyle, caption={Verifying \texttt{perf} installation}]
+perf --version
+\end{lstlisting}
+
+\subsection{Fixing \texttt{perf\_event\_paranoid} Permission}
+
+On some systems, \texttt{perf} access is restricted. The following command temporarily
+allows full access:
+
+\begin{lstlisting}[style=Bashstyle, caption={Enabling perf access}]
+sudo sh -c 'echo -1 > /proc/sys/kernel/perf_event_paranoid'
+cat /proc/sys/kernel/perf_event_paranoid   # Verify: should print -1
+\end{lstlisting}
+
+To make it permanent:
+
+\begin{lstlisting}[style=Bashstyle, caption={Making perf access permanent}]
+echo 'kernel.perf_event_paranoid = -1' | sudo tee -a /etc/sysctl.conf
+sudo sysctl -p
+\end{lstlisting}
+
+\subsection{Compiling the Programs}
+
+Each C source file was compiled without compiler optimisations (\texttt{-O0}) to
+observe the raw hardware-level behaviour without the compiler masking access patterns:
+
+\begin{lstlisting}[style=Bashstyle, caption={Compiling all implementations}]
+gcc -O0 -o row     row.c
+gcc -O0 -o col     col.c
+gcc -O0 -o rowt    rowt.c
+gcc -O0 -o colt    colt.c
+gcc -O0 -o playRT32 playRT32.c   # Row-wise Tiled, TILE_SIZE=32
+gcc -O0 -o playRT64 playRT64.c   # Row-wise Tiled, TILE_SIZE=64
+gcc -O0 -o playCT32 playCT32.c   # Column-wise Tiled, TILE_SIZE=32
+gcc -O0 -o playCT64 playCT64.c   # Column-wise Tiled, TILE_SIZE=64
+ls -l row col rowt colt playRT32 playRT64 playCT32 playCT64
+\end{lstlisting}
+
+\subsection{Running \texttt{perf stat}}
+
+\texttt{perf stat} collects aggregate hardware counters for an entire program run:
+
+\begin{lstlisting}[style=Bashstyle, caption={Collecting cpu-clock stats}]
+perf stat -e cpu-clock ./row
+perf stat -e cpu-clock ./col
+perf stat -e cpu-clock ./rowt
+perf stat -e cpu-clock ./colt
+perf stat -e cpu-clock ./playRT32
+perf stat -e cpu-clock ./playRT64
+perf stat -e cpu-clock ./playCT32
+perf stat -e cpu-clock ./playCT64
+\end{lstlisting}
+
+\subsection{Running \texttt{perf record} and \texttt{perf report}}
+
+\texttt{perf record} samples the program at runtime; \texttt{perf report} displays a
+per-symbol breakdown of where the CPU time is being spent:
+
+\begin{lstlisting}[style=Bashstyle, caption={Profiling with cpu-clock and faults events}]
+perf record -e cpu-clock,faults ./row     && perf report
+perf record -e cpu-clock,faults ./col     && perf report
+perf record -e cpu-clock,faults ./rowt    && perf report
+perf record -e cpu-clock,faults ./colt    && perf report
+perf record -e cpu-clock,faults ./playRT32 && perf report
+perf record -e cpu-clock,faults ./playRT64 && perf report
+perf record -e cpu-clock,faults ./playCT32 && perf report
+perf record -e cpu-clock,faults ./playCT64 && perf report
+\end{lstlisting}
+
+%==========================================================
+\section{Programs}
+%==========================================================
+
+The following eight implementations all operate on $1024 \times 1024$ integer matrices
+allocated on the heap. The helper functions below are shared across all implementations
+and are shown once for brevity.
+
+\begin{lstlisting}[style=Cstyle, caption={Shared helper functions (used by all implementations)}]
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#define N 1024
+
+int** create_matrix(int n) {
+    int** m = (int**)malloc(n * sizeof(int*));
+    for (int i = 0; i < n; i++) m[i] = (int*)malloc(n * sizeof(int));
+    return m;
+}
+void free_matrix(int** m, int n) {
+    for (int i = 0; i < n; i++) free(m[i]);
+    free(m);
+}
+void initialize_matrix(int** m, int n) {
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) m[i][j] = rand() % 100;
+}
+void initialize_zero(int** m, int n) {
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) m[i][j] = 0;
+}
+/* Tiled variants use the same helpers with (rows, cols) signatures: */
+int** allocateMatrix(int rows, int cols) {
+    int** m = (int**)malloc(rows * sizeof(int*));
+    for (int i = 0; i < rows; i++) m[i] = (int*)malloc(cols * sizeof(int));
+    return m;
+}
+void deallocateMatrix(int** m, int rows) {
+    for (int i = 0; i < rows; i++) free(m[i]);
+    free(m);
+}
+void initializeMatrix(int** m, int rows, int cols) {
+    for (int i = 0; i < rows; i++)
+        for (int j = 0; j < cols; j++) m[i][j] = rand() % 100;
+}
+void initializeZero(int** m, int rows, int cols) {
+    for (int i = 0; i < rows; i++)
+        for (int j = 0; j < cols; j++) m[i][j] = 0;
+}
+\end{lstlisting}
+
+%---------- 3.1 ----------
+\subsection{Naive Implementations}
+
+\subsubsection{Row-wise Naive (\texttt{row.c})}
+
+In row-wise naive multiplication (\texttt{i-j-k} loop order), accesses to \textbf{A} and
+\textbf{C} are sequential (row-major), but accesses to \textbf{B} (\texttt{B[k][j]} with
+fixed \texttt{j}, varying \texttt{k}) are strided, causing frequent cache misses on \textbf{B}.
+
+\begin{lstlisting}[style=Cstyle, caption={Row-wise Naive -- \texttt{row.c}}]
+void multiply_row_wise(int** A, int** B, int** C) {
+    for (int i = 0; i < N; i++)
+        for (int j = 0; j < N; j++)
+            for (int k = 0; k < N; k++)
+                C[i][j] += A[i][k] * B[k][j];
+}
+int main() {
+    srand(time(NULL));
+    int** A = create_matrix(N);
+    int** B = create_matrix(N);
+    int** C = create_matrix(N);
+    initialize_matrix(A, N); initialize_matrix(B, N); initialize_zero(C, N);
+    multiply_row_wise(A, B, C);
+    printf("Row-wise naive multiplication completed.\n");
+    free_matrix(A, N); free_matrix(B, N); free_matrix(C, N);
+    return 0;
+}
+\end{lstlisting}
+
+\subsubsection{Column-wise Naive (\texttt{col.c})}
+
+Column-wise naive swaps the outer loops to \texttt{j-i-k} order, iterating over columns of
+\textbf{C} in the outermost loop. Accesses to \textbf{C} and \textbf{B} become strided.
+
+\begin{lstlisting}[style=Cstyle, caption={Column-wise Naive -- \texttt{col.c}}]
+void multiply_column_wise(int** A, int** B, int** C) {
+    for (int j = 0; j < N; j++)
+        for (int i = 0; i < N; i++)
+            for (int k = 0; k < N; k++)
+                C[i][j] += A[i][k] * B[k][j];
+}
+int main() {
+    srand(time(NULL));
+    int** A = create_matrix(N);
+    int** B = create_matrix(N);
+    int** C = create_matrix(N);
+    initialize_matrix(A, N); initialize_matrix(B, N); initialize_zero(C, N);
+    multiply_column_wise(A, B, C);
+    printf("Column-wise naive multiplication completed.\n");
+    free_matrix(A, N); free_matrix(B, N); free_matrix(C, N);
+    return 0;
+}
+\end{lstlisting}
+
+%---------- 3.2 ----------
+\subsection{Tiled Implementations}
+
+Cache-blocked (tiled) multiplication divides all three matrices into $T \times T$ sub-blocks
+and processes one block at a time, maximising reuse of data already in L1 cache. Each block
+occupies $T^2 \times 4$ bytes per matrix; three blocks together should fit in L1 cache for
+maximum benefit:
+
+\begin{center}
+\begin{tabular}{ccc}
+  \toprule
+  \textbf{Tile Size} & \textbf{One block} & \textbf{Three blocks (A + B + C)} \\
+  \midrule
+  $T = 16$ & 1\,KB  & 3\,KB  \\
+  $T = 32$ & 4\,KB  & 12\,KB \\
+  $T = 64$ & 16\,KB & 48\,KB \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{Row-wise Tiled, TILE\_SIZE = 16 (\texttt{rowt.c})}
+
+Outer tile loop order is \texttt{i $\to$ j $\to$ k}. Row-major traversal within each tile
+preserves spatial locality for \textbf{A} and \textbf{C}.
+
+\begin{lstlisting}[style=Cstyle, caption={Row-wise Tiled, TILE\_SIZE=16 -- \texttt{rowt.c}}]
+#define TILE_SIZE 16
+
+void multiplyMatrices(int** A, int** B, int** C) {
+    for (int i = 0; i < N; i += TILE_SIZE)
+        for (int j = 0; j < N; j += TILE_SIZE)
+            for (int k = 0; k < N; k += TILE_SIZE)
+                for (int ii = i; ii < i + TILE_SIZE && ii < N; ii++)
+                    for (int jj = j; jj < j + TILE_SIZE && jj < N; jj++)
+                        for (int kk = k; kk < k + TILE_SIZE && kk < N; kk++)
+                            C[ii][jj] += A[ii][kk] * B[kk][jj];
+}
+int main() {
+    srand(time(NULL));
+    int** A = allocateMatrix(N, N);
+    int** B = allocateMatrix(N, N);
+    int** C = allocateMatrix(N, N);
+    initializeMatrix(A, N, N); initializeMatrix(B, N, N); initializeZero(C, N, N);
+    multiplyMatrices(A, B, C);
+    printf("Multiplication completed: 1024x1024, TILE_SIZE=16 (row-wise).\n");
+    deallocateMatrix(A, N); deallocateMatrix(B, N); deallocateMatrix(C, N);
+    return 0;
+}
+\end{lstlisting}
+
+\subsubsection{Column-wise Tiled, TILE\_SIZE = 16 (\texttt{colt.c})}
+
+Outer tile loop order is \texttt{j $\to$ i $\to$ k}. Column-first tile traversal produces
+slightly less sequential access to \textbf{C} compared to the row-wise variant.
+
+\begin{lstlisting}[style=Cstyle, caption={Column-wise Tiled, TILE\_SIZE=16 -- \texttt{colt.c}}]
+#define TILE_SIZE 16
+
+void multiplyMatrices(int** A, int** B, int** C) {
+    for (int j = 0; j < N; j += TILE_SIZE)
+        for (int i = 0; i < N; i += TILE_SIZE)
+            for (int k = 0; k < N; k += TILE_SIZE)
+                for (int jj = j; jj < j + TILE_SIZE && jj < N; jj++)
+                    for (int ii = i; ii < i + TILE_SIZE && ii < N; ii++)
+                        for (int kk = k; kk < k + TILE_SIZE && kk < N; kk++)
+                            C[ii][jj] += A[ii][kk] * B[kk][jj];
+}
+int main() {
+    srand(time(NULL));
+    int** A = allocateMatrix(N, N);
+    int** B = allocateMatrix(N, N);
+    int** C = allocateMatrix(N, N);
+    initializeMatrix(A, N, N); initializeMatrix(B, N, N); initializeZero(C, N, N);
+    multiplyMatrices(A, B, C);
+    printf("Multiplication completed: 1024x1024, TILE_SIZE=16 (column-wise).\n");
+    deallocateMatrix(A, N); deallocateMatrix(B, N); deallocateMatrix(C, N);
+    return 0;
+}
+\end{lstlisting}
+
+\subsubsection{Row-wise Tiled, TILE\_SIZE = 32 (\texttt{playRT32.c})}
+
+Three $32 \times 32$ blocks require 12\,KB total -- comfortably within a typical 32\,KB L1
+data cache. Compared to TILE=16, fewer tile iterations and boundary checks reduce loop overhead.
+
+\begin{lstlisting}[style=Cstyle, caption={Row-wise Tiled, TILE\_SIZE=32 -- \texttt{playRT32.c}}]
+#define TILE_SIZE 32
+
+void multiplyMatrices(int** A, int** B, int** C) {
+    for (int i = 0; i < N; i += TILE_SIZE)
+        for (int j = 0; j < N; j += TILE_SIZE)
+            for (int k = 0; k < N; k += TILE_SIZE)
+                for (int ii = i; ii < i + TILE_SIZE && ii < N; ii++)
+                    for (int jj = j; jj < j + TILE_SIZE && jj < N; jj++)
+                        for (int kk = k; kk < k + TILE_SIZE && kk < N; kk++)
+                            C[ii][jj] += A[ii][kk] * B[kk][jj];
+}
+int main() {
+    srand(time(NULL));
+    int** A = allocateMatrix(N, N);
+    int** B = allocateMatrix(N, N);
+    int** C = allocateMatrix(N, N);
+    initializeMatrix(A, N, N); initializeMatrix(B, N, N); initializeZero(C, N, N);
+    multiplyMatrices(A, B, C);
+    printf("Multiplication Completed: 1024x1024, Row-wise TILE_SIZE = 32.\n");
+    deallocateMatrix(A, N); deallocateMatrix(B, N); deallocateMatrix(C, N);
+    return 0;
+}
+\end{lstlisting}
+
+\subsubsection{Column-wise Tiled, TILE\_SIZE = 32 (\texttt{playCT32.c})}
+
+Same block size as row-wise TILE=32, but column-first tile traversal (\texttt{j $\to$ i $\to$ k}).
+Even with larger blocks, column-major outer iteration causes slightly more strided access in
+C's row-major layout.
+
+\begin{lstlisting}[style=Cstyle, caption={Column-wise Tiled, TILE\_SIZE=32 -- \texttt{playCT32.c}}]
+#define TILE_SIZE 32
+
+void multiplyMatrices(int** A, int** B, int** C) {
+    for (int j = 0; j < N; j += TILE_SIZE)
+        for (int i = 0; i < N; i += TILE_SIZE)
+            for (int k = 0; k < N; k += TILE_SIZE)
+                for (int jj = j; jj < j + TILE_SIZE && jj < N; jj++)
+                    for (int ii = i; ii < i + TILE_SIZE && ii < N; ii++)
+                        for (int kk = k; kk < k + TILE_SIZE && kk < N; kk++)
+                            C[ii][jj] += A[ii][kk] * B[kk][jj];
+}
+int main() {
+    srand(time(NULL));
+    int** A = allocateMatrix(N, N);
+    int** B = allocateMatrix(N, N);
+    int** C = allocateMatrix(N, N);
+    initializeMatrix(A, N, N); initializeMatrix(B, N, N); initializeZero(C, N, N);
+    multiplyMatrices(A, B, C);
+    printf("Multiplication Completed: 1024x1024, Column-wise TILE_SIZE = 32.\n");
+    deallocateMatrix(A, N); deallocateMatrix(B, N); deallocateMatrix(C, N);
+    return 0;
+}
+\end{lstlisting}
+
+\subsubsection{Row-wise Tiled, TILE\_SIZE = 64 (\texttt{playRT64.c})}
+
+Three $64 \times 64$ blocks require 48\,KB -- exceeding a typical 32\,KB L1 cache and
+spilling into L2. However, the dramatic reduction in tile iterations compared to TILE=32
+compensates for the slight increase in cache pressure.
+
+\begin{lstlisting}[style=Cstyle, caption={Row-wise Tiled, TILE\_SIZE=64 -- \texttt{playRT64.c}}]
+#define TILE_SIZE 64
+
+void multiplyMatrices(int** A, int** B, int** C) {
+    for (int i = 0; i < N; i += TILE_SIZE)
+        for (int j = 0; j < N; j += TILE_SIZE)
+            for (int k = 0; k < N; k += TILE_SIZE)
+                for (int ii = i; ii < i + TILE_SIZE && ii < N; ii++)
+                    for (int jj = j; jj < j + TILE_SIZE && jj < N; jj++)
+                        for (int kk = k; kk < k + TILE_SIZE && kk < N; kk++)
+                            C[ii][jj] += A[ii][kk] * B[kk][jj];
+}
+int main() {
+    srand(time(NULL));
+    int** A = allocateMatrix(N, N);
+    int** B = allocateMatrix(N, N);
+    int** C = allocateMatrix(N, N);
+    initializeMatrix(A, N, N); initializeMatrix(B, N, N); initializeZero(C, N, N);
+    multiplyMatrices(A, B, C);
+    printf("Multiplication Completed: 1024x1024, Row-wise TILE_SIZE = 64.\n");
+    deallocateMatrix(A, N); deallocateMatrix(B, N); deallocateMatrix(C, N);
+    return 0;
+}
+\end{lstlisting}
+
+\subsubsection{Column-wise Tiled, TILE\_SIZE = 64 (\texttt{playCT64.c})}
+
+Largest tile size with column-first traversal. The combined effect of larger blocks and
+column-major outer iteration means tiles are less likely to be reused from cache before
+eviction, but loop overhead is minimised.
+
+\begin{lstlisting}[style=Cstyle, caption={Column-wise Tiled, TILE\_SIZE=64 -- \texttt{playCT64.c}}]
+#define TILE_SIZE 64
+
+void multiplyMatrices(int** A, int** B, int** C) {
+    for (int j = 0; j < N; j += TILE_SIZE)
+        for (int i = 0; i < N; i += TILE_SIZE)
+            for (int k = 0; k < N; k += TILE_SIZE)
+                for (int jj = j; jj < j + TILE_SIZE && jj < N; jj++)
+                    for (int ii = i; ii < i + TILE_SIZE && ii < N; ii++)
+                        for (int kk = k; kk < k + TILE_SIZE && kk < N; kk++)
+                            C[ii][jj] += A[ii][kk] * B[kk][jj];
+}
+int main() {
+    srand(time(NULL));
+    int** A = allocateMatrix(N, N);
+    int** B = allocateMatrix(N, N);
+    int** C = allocateMatrix(N, N);
+    initializeMatrix(A, N, N); initializeMatrix(B, N, N); initializeZero(C, N, N);
+    multiplyMatrices(A, B, C);
+    printf("Multiplication Completed: 1024x1024, Column-wise TILE_SIZE = 64.\n");
+    deallocateMatrix(A, N); deallocateMatrix(B, N); deallocateMatrix(C, N);
+    return 0;
+}
+\end{lstlisting}
+
+%==========================================================
+\section{Machine A -- AArch64 UTM VM on MacBook Air M1}
+%==========================================================
+
+\textbf{Environment:} UTM virtual machine (AArch64/ARM64) running Ubuntu Linux on a
+MacBook Air M1, accessed via SSH as \texttt{siffo@siffoserver}. Compiled with \texttt{gcc -O0}.
+
+\noindent\textbf{PMU availability:} Hardware counters (IPC, cache-misses) are
+\textbf{not supported} -- the hypervisor does not expose the ARM PMU to the guest OS.
+Only \texttt{cpu-clock} (software event) and elapsed wall-clock time are measurable.
+
+\subsection{Compilation Screenshot}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Machine_A_compile.png}
+  \caption{Machine A -- Compilation of all implementations with \texttt{gcc -O0}
+           and \texttt{ls -l} confirming the produced binaries.}
+\end{figure}
+
+%---------- 4.2 ----------
+\subsection{Row-wise Naive -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth, trim=0 1cm 0 0, clip]{1.1.png}
+  \caption{Machine A -- Row-wise Naive, \texttt{perf report} (cpu-clock).
+           14K samples; event count $\approx$ \textbf{3,727,750,000}.
+           \texttt{multiply\_row\_wise} consumes \textbf{99.11\%} of CPU time.
+           Elapsed: \textbf{2.986 s}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth, trim=0 1cm 0 0, clip]{1.2.png}
+  \caption{Machine A -- Row-wise Naive, \texttt{perf report} (faults).
+           22 samples; event count $\approx$ 3152.
+           \textbf{97.53\%} of page faults in \texttt{libc.so.6}
+           (heap allocation -- no computation-phase faults).}
+\end{figure}
+
+%---------- 4.3 ----------
+\subsection{Column-wise Naive -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth, trim=0 1cm 0 0, clip]{2.1.png}
+  \caption{Machine A -- Column-wise Naive, \texttt{perf report} (cpu-clock).
+           14K samples; event count $\approx$ \textbf{3,603,250,000}.
+           \texttt{multiply\_column\_wise} accounts for \textbf{99.30\%} of CPU time.
+           Elapsed: \textbf{2.803 s}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth, trim=0 1cm 0 0, clip]{2.2.png}
+  \caption{Machine A -- Column-wise Naive, \texttt{perf report} (faults).
+           10 samples; event count $\approx$ 3369.
+           \textbf{95.99\%} of faults in \texttt{libc.so.6}.}
+\end{figure}
+
+%---------- 4.4 ----------
+\subsection{Row-wise Tiled (TILE\_SIZE = 16) -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth, trim=0 1cm 0 0, clip]{3.1.png}
+  \caption{Machine A -- Row-wise Tiled (16), \texttt{perf report} (cpu-clock).
+           12K samples; event count $\approx$ \textbf{3,109,250,000}.
+           \texttt{multiplyMatrices} dominates at \textbf{99.05\%}.
+           Elapsed: \textbf{3.000 s}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth, trim=0 1cm 0 0, clip]{3.2.png}
+  \caption{Machine A -- Row-wise Tiled (16), \texttt{perf report} (faults).
+           9 samples; event count $\approx$ 4239.
+           \textbf{96.25\%} of faults in \texttt{libc.so.6}.}
+\end{figure}
+
+%---------- 4.5 ----------
+\subsection{Column-wise Tiled (TILE\_SIZE = 16) -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth, trim=0 1cm 0 0, clip]{4.1.png}
+  \caption{Machine A -- Column-wise Tiled (16), \texttt{perf report} (cpu-clock).
+           12K samples; event count $\approx$ \textbf{3,117,500,000}.
+           \texttt{multiplyMatrices} accounts for \textbf{99.15\%} of CPU time.
+           Elapsed: \textbf{3.041 s}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth, trim=0 2cm 0 0, clip]{4.2.png}
+  \caption{Machine A -- Column-wise Tiled (16), \texttt{perf report} (faults).
+           9 samples; event count $\approx$ 3177.
+           \textbf{98.52\%} of faults in \texttt{libc.so.6}.}
+\end{figure}
+
+%---------- 4.6 ----------
+\subsection{CPU-Clock \texttt{perf stat} Results}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{cpu_clock_row.png}
+  \caption{Machine A -- \texttt{perf stat -e cpu-clock} for Row-wise TILE=32 and TILE=64.
+        %    \textbf{TILE=32}: 2,946.14 msec cpu-clock, elapsed \textbf{2.947 s}, 1.000 CPUs utilized.
+        %    \textbf{TILE=64}: 2,918.27 msec cpu-clock, elapsed \textbf{2.919 s}, 1.000 CPUs utilized.
+        }
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{cpu_clock_col.png}
+  \caption{Machine A -- \texttt{perf stat -e cpu-clock} for Column-wise TILE=32 and TILE=64.
+        %    \textbf{TILE=32}: 2,967.95 msec cpu-clock, elapsed \textbf{2.969 s}.
+        %    \textbf{TILE=64}: 2,938.33 msec cpu-clock, elapsed \textbf{2.939 s}.
+           }
+\end{figure}
+
+%---------- 4.7 ----------
+\subsection{Row-wise Tiled (TILE\_SIZE = 32) -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{cpu_clock_report_32r.png}
+  \caption{Machine A -- Row-wise TILE=32, \texttt{perf report} (cpu-clock).
+           12K samples; event count $\approx$ \textbf{3,053,500,000}.
+           \texttt{multiplyMatrices} dominates at \textbf{98.68\%}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{faults_report_32r.png}
+  \caption{Machine A -- Row-wise TILE=32, \texttt{perf report} (faults).
+           15 samples; event count $\approx$ 3216.
+           \textbf{97.11\%} in \texttt{libc.so.6}.}
+\end{figure}
+
+%---------- 4.8 ----------
+\subsection{Column-wise Tiled (TILE\_SIZE = 32) -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{cpu_clock_report_32c.png}
+  \caption{Machine A -- Column-wise TILE=32, \texttt{perf report} (cpu-clock).
+           12K samples; event count $\approx$ \textbf{3,111,250,000}.
+           \texttt{multiplyMatrices} accounts for \textbf{99.12\%}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{fault_reports_32c.png}
+  \caption{Machine A -- Column-wise TILE=32, \texttt{perf report} (faults).
+           9 samples; event count $\approx$ 4328.
+           \textbf{95.66\%} in \texttt{libc.so.6}; 4.00\% in \texttt{ld-linux-aarch64.so.1}.}
+\end{figure}
+
+%---------- 4.9 ----------
+\subsection{Row-wise Tiled (TILE\_SIZE = 64) -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{cpu_clock_report_64r.png}
+  \caption{Machine A -- Row-wise TILE=64, \texttt{perf report} (cpu-clock).
+           12K samples; event count $\approx$ \textbf{3,028,000,000}.
+           \texttt{multiplyMatrices} accounts for \textbf{99.10\%}.
+           Lowest event count among all Machine A implementations.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{faults_report_64r.png}
+  \caption{Machine A -- Row-wise TILE=64, \texttt{perf report} (faults).
+           12 samples; event count $\approx$ 3344.
+           96.98\% in \texttt{libc.so.6} (60.50\% + 36.48\% across two symbols).}
+\end{figure}
+
+%---------- 4.10 ----------
+\subsection{Column-wise Tiled (TILE\_SIZE = 64) -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{cpu_clock_report_64c.png}
+  \caption{Machine A -- Column-wise TILE=64, \texttt{perf report} (cpu-clock).
+           12K samples; event count $\approx$ \textbf{3,054,500,000}.
+           \texttt{multiplyMatrices} accounts for \textbf{99.02\%}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{faults_report_64c.png}
+  \caption{Machine A -- Column-wise TILE=64, \texttt{perf report} (faults).
+           16 samples; event count $\approx$ 3195.
+           97.30\% in \texttt{libc.so.6} (82.97\% + 14.33\% across two symbols).}
+\end{figure}
+
+%---------- 4.11 ----------
+\subsection{Cache-Misses \texttt{perf stat} Results (Not Supported)}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{cache_misses_32_64.png}
+  \caption{Machine A -- \texttt{perf stat -e cache-misses} for all TILE=32 and TILE=64 variants.
+           The hardware PMU counter reports \texttt{<not supported>} across all four runs --
+           the hypervisor does not expose ARM PMU registers to the guest.
+           Elapsed times (from this particular run): RT32: 2.966 s, RT64: 2.923 s,
+           CT32: 2.952 s, CT64: 2.949 s.}
+\end{figure}
+
+%---------- 4.12 ----------
+\subsection{Machine A -- Summary and Tile-Size Comparison Tables}
+
+\begin{table}[H]
+  \centering
+  \caption{Machine A (AArch64 UTM VM) -- Complete Performance Summary}
+  \label{tab:machineA_full}
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Implementation} & \textbf{Elapsed (s)} & \textbf{Event Count} & \textbf{Fn \%} & \textbf{Faults} \\
+    \midrule
+    Row-wise Naive           & 2.986 & 3,727,750,000 & 99.11\% & 22 \\
+    Column-wise Naive        & 2.803 & 3,603,250,000 & 99.30\% & 10 \\
+    Row-wise Tiled (16)      & 3.000 & 3,109,250,000 & 99.05\% &  9 \\
+    Column-wise Tiled (16)   & 3.041 & 3,117,500,000 & 99.15\% &  9 \\
+    Row-wise Tiled (32)      & 2.947 & 3,053,500,000 & 98.68\% & 15 \\
+    Column-wise Tiled (32)   & 2.969 & 3,111,250,000 & 99.12\% &  9 \\
+    Row-wise Tiled (64)      & 2.919 & 3,028,000,000 & 99.10\% & 12 \\
+    Column-wise Tiled (64)   & 2.939 & 3,054,500,000 & 99.02\% & 16 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Machine A -- Effect of Tile Size on Elapsed Time (seconds)}
+  \label{tab:machineA_tiles}
+  \setlength{\tabcolsep}{10pt}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Access Pattern} & \textbf{TILE = 16} & \textbf{TILE = 32} & \textbf{TILE = 64} \\
+    \midrule
+    Row-wise Tiled    & 3.000 & 2.947 & \textbf{2.919} \\
+    Column-wise Tiled & 3.041 & 2.969 & \textbf{2.939} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Key findings for Machine A:}
+\begin{itemize}
+  \item \textbf{Larger tiles are consistently faster.} TILE=64 is the fastest for both
+        row-wise (2.919 s) and column-wise (2.939 s), saving $\sim$80--100 ms over TILE=16.
+        Fewer tile iterations and reduced boundary-check overhead outweigh any extra
+        cache pressure from larger blocks.
+  \item \textbf{Row-wise outperforms column-wise at every tile size} (margins of 20--41 ms).
+        C's row-major storage naturally favours row-wise sequential access.
+  \item \textbf{Hardware PMU counters are not available} on this AArch64 VM; cpu-clock
+        event counts and elapsed time are the sole performance indicators.
+  \item \textbf{All implementations are fully compute-bound} (1.000 CPUs utilized in all cases).
+        Page faults occur exclusively during heap allocation in \texttt{libc.so.6}.
+\end{itemize}
+
+%==========================================================
+\newpage
+\section{Machine A2 -- Apple Silicon M1 (macOS, Xcode Instruments)}
+%==========================================================
+
+\textbf{Environment:} Native macOS on Apple Silicon M1 (ARM64).\\
+\textbf{Profiling tools:} Xcode Instruments (CPU Counters + Time Profiler).\\
+\textbf{Matrix size:} $1024 \times 1024$.
+
+\noindent\textbf{Note:} This section mirrors the structure of Machine A and Machine B.
+Each implementation includes one CPU Counters screenshot and one Time Profiler screenshot.
+If an image file is missing in the assignment folder, a placeholder box is rendered so the
+document still compiles.
+
+\subsection{Compilation Screenshot}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{machineA2_compile.png}
+  \caption{Machine A2 -- Compilation of all implementations on native macOS (Apple Silicon M1).}
+\end{figure}
+
+\subsection{Row-wise Naive -- Xcode Instruments}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{row_cpu.png}
+  \caption{Machine A2 -- Row-wise Naive, CPU Counters output from Xcode Instruments.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{row_timer.png}
+  \caption{Machine A2 -- Row-wise Naive, Time Profiler output from Xcode Instruments.}
+\end{figure}
+
+\subsection{Column-wise Naive -- Xcode Instruments}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{col_cpu.png}
+  \caption{Machine A2 -- Column-wise Naive, CPU Counters output from Xcode Instruments.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{col_timer.png}
+  \caption{Machine A2 -- Column-wise Naive, Time Profiler output from Xcode Instruments.}
+\end{figure}
+
+\subsection{Row-wise Tiled (TILE\_SIZE = 16) -- Xcode Instruments}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{rowt_cpu.png}
+  \caption{Machine A2 -- Row-wise Tiled (16), CPU Counters output from Xcode Instruments.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{rowt_timer.png}
+  \caption{Machine A2 -- Row-wise Tiled (16), Time Profiler output from Xcode Instruments.}
+\end{figure}
+
+\subsection{Column-wise Tiled (TILE\_SIZE = 16) -- Xcode Instruments}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{colt_cpu.png}
+  \caption{Machine A2 -- Column-wise Tiled (16), CPU Counters output from Xcode Instruments.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{colt_timer.png}
+  \caption{Machine A2 -- Column-wise Tiled (16), Time Profiler output from Xcode Instruments.}
+\end{figure}
+
+\subsection{Tiled (TILE\_SIZE = 32) -- Xcode Instruments}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{playRT32_cpu.png}
+  \caption{Machine A2 -- Row-wise Tiled (32), CPU Counters output from Xcode Instruments.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{playRT32_timer.png}
+  \caption{Machine A2 -- Row-wise Tiled (32), Time Profiler output from Xcode Instruments.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{playCT32_cpu.png}
+  \caption{Machine A2 -- Column-wise Tiled (32), CPU Counters output from Xcode Instruments.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{playCT32_timer.png}
+  \caption{Machine A2 -- Column-wise Tiled (32), Time Profiler output from Xcode Instruments.}
+\end{figure}
+
+\subsection{Tiled (TILE\_SIZE = 64) -- Xcode Instruments}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{playRT64_cpu.png}
+  \caption{Machine A2 -- Row-wise Tiled (64), CPU Counters output from Xcode Instruments.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{playRT64_timer.png}
+  \caption{Machine A2 -- Row-wise Tiled (64), Time Profiler output from Xcode Instruments.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{playCT64_cpu.png}
+  \caption{Machine A2 -- Column-wise Tiled (64), CPU Counters output from Xcode Instruments.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{playCT64_timer.png}
+  \caption{Machine A2 -- Column-wise Tiled (64), Time Profiler output from Xcode Instruments.}
+\end{figure}
+
+\subsection{Page-In Measurements (\texttt{vm\_stat})}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{row_col_naive_page.png}
+  \caption{Machine A2 -- Page-ins for Row-wise Naive and Column-wise Naive using \texttt{vm\_stat}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{rowt_colt_16_page.png}
+  \caption{Machine A2 -- Page-ins for tiled implementations with TILE\_SIZE = 16.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{rowt_colt_32_page.png}
+  \caption{Machine A2 -- Page-ins for tiled implementations with TILE\_SIZE = 32.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \safeincludegraphics[width=\textwidth]{rowt_colt_64_page.png}
+  \caption{Machine A2 -- Page-ins for tiled implementations with TILE\_SIZE = 64.}
+\end{figure}
+
+\subsection{Machine A2 -- Summary and Tile-Size Comparison Tables}
+
+\begin{table}[H]
+  \centering
+  \caption{Machine A2 (Apple Silicon M1, macOS) -- Complete Performance Summary}
+  \label{tab:machineA2_full}
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccccc}
+  \toprule
+  \textbf{Implementation} & \textbf{Elapsed (s)} & \textbf{Cycles} & \textbf{\makecell{L1D Load\\Misses}} & \textbf{\makecell{L1D Store\\Misses}} & \textbf{\makecell{Page\\ins}} \\
+  \midrule
+    Row-wise Naive           & 2.85 & 8,33,73,29,131  & 77,75,68,725   & 78,61,81,445   & 55   \\
+    Column-wise Naive        & 2.80 & 8,40,12,46,913  & 85,44,93,514   & 85,71,08,713   & 1761 \\
+    Row-wise Tiled (16)      & 2.66 & 8,03,05,79,264  & 2,19,91,394    & 4,05,11,005    & 18   \\
+    Column-wise Tiled (16)   & 2.82 & 8,55,92,72,586  & 19,64,50,032   & 45,18,93,074   & 57   \\
+    Row-wise Tiled (32)      & 3.34 & 9,96,95,03,654  & 73,21,81,119   & 1,12,87,58,335 & 45   \\
+    Column-wise Tiled (32)   & 3.43 & 10,16,07,64,000 & 84,73,97,978   & 1,27,13,71,242 & 45   \\
+    Row-wise Tiled (64)      & 3.32 & 9,59,17,50,315  & 54,75,15,937   & 1,18,47,66,757 & 137  \\
+    Column-wise Tiled (64)   & 3.21 & 9,66,90,33,610  & 64,62,71,834   & 1,28,98,65,903 & 2    \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Machine A2 -- Effect of Tile Size on Elapsed Time (seconds)}
+  \label{tab:machineA2_tiles_time}
+  \setlength{\tabcolsep}{10pt}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Access Pattern} & \textbf{TILE = 16} & \textbf{TILE = 32} & \textbf{TILE = 64} \\
+    \midrule
+    Row-wise Tiled    & \textbf{2.66} & 3.34 & 3.32 \\
+    Column-wise Tiled & \textbf{2.82} & 3.43 & 3.21 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Machine A2 -- Effect of Tile Size on L1D Load Misses}
+  \label{tab:machineA2_tiles_l1d}
+  \setlength{\tabcolsep}{8pt}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Access Pattern} & \textbf{TILE = 16} & \textbf{TILE = 32} & \textbf{TILE = 64} \\
+    \midrule
+    Row-wise Tiled    & \textbf{2,19,91,394}  & 73,21,81,119 & 54,75,15,937 \\
+    Column-wise Tiled & \textbf{19,64,50,032} & 84,73,97,978 & 64,62,71,834 \\
+    \midrule
+    \textit{Row Naive (ref.)}  & \multicolumn{3}{c}{\textit{77,75,68,725 (no tiling)}} \\
+    \textit{Col Naive (ref.)}  & \multicolumn{3}{c}{\textit{85,44,93,514 (no tiling)}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Machine A2 -- Effect of Tile Size on Page-ins (macOS \texttt{vm\_stat} deltas)}
+  \label{tab:machineA2_tiles_pageins}
+  \setlength{\tabcolsep}{10pt}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Access Pattern} & \textbf{TILE = 16} & \textbf{TILE = 32} & \textbf{TILE = 64} \\
+    \midrule
+    Row-wise Tiled    & \textbf{18} & 45  & 137 \\
+    Column-wise Tiled & 57          & 45  & \textbf{2}  \\
+    \midrule
+    \textit{Row Naive (ref.)} & \multicolumn{3}{c}{\textit{55 (no tiling)}}   \\
+    \textit{Col Naive (ref.)} & \multicolumn{3}{c}{\textit{1761 (no tiling)}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Key findings for Machine A2:}
+\begin{itemize}
+  \item \textbf{TILE=16 performs best} in elapsed time for both row-wise (2.66\,s) and
+        column-wise (2.82\,s) variants, outperforming TILE=32 and TILE=64 on this hardware.
+  \item \textbf{Tiling drastically reduces L1D load misses:} row-wise tiled (16) achieves
+        only 2,19,91,394 misses versus 77,75,68,725 for row naive --- a reduction of over
+        97\%.
+  \item \textbf{Column-wise naive produces the most page-ins (1761)}, confirming its poor
+        spatial locality due to non-contiguous memory access in row-major layout.
+  \item \textbf{playCT64 achieves the fewest page-ins (2)}, suggesting near-perfect memory
+        reuse at that tile granularity for column-wise access on M1.
+  \item \textbf{Row-wise is consistently better than column-wise} at the same tile size in
+        both elapsed time and L1D load-miss counts.
+  \item \textbf{Larger tiles (32/64) do not improve runtime} on Machine A2, indicating the
+        M1's cache hierarchy favours smaller $16\times16$ tiles for this matrix size.
+\end{itemize}
+
+%==========================================================
+\section{Machine B -- x86-64 Native Linux Laptop}
+%==========================================================
+
+\textbf{Environment:} Native x86-64 Linux laptop (user: \texttt{tanushri}), accessed via SSH.
+Full hardware PMU access is available. Both \texttt{cpu-clock} (software event) and
+\texttt{cache-misses} (hardware PMU counter from \texttt{cpu\_core}) are measurable here.
+Compiled with \texttt{gcc -O0}.
+
+\subsection{Compilation Screenshot}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_1.png}
+  \caption{Machine B -- Compilation of all eight implementations with \texttt{gcc -O0}
+           and \texttt{ls -l} confirming the produced binaries.}
+\end{figure}
+
+%---------- 5.2 ----------
+\subsection{CPU-Clock \texttt{perf stat} Results}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_2.png}
+  \caption{Machine B -- \texttt{perf stat -e cpu-clock} for Row-wise Naive and Column-wise Naive.
+           Row Naive: elapsed \textbf{2.986 s}. Col Naive: elapsed \textbf{2.803 s}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_3.png}
+  \caption{Machine B -- \texttt{perf stat -e cpu-clock} for Row-wise Tiled TILE=16 and
+           Column-wise Tiled TILE=16.
+           Row Tiled 16: elapsed \textbf{3.000 s}. Col Tiled 16: elapsed \textbf{3.041 s}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_4.png}
+  \caption{Machine B -- \texttt{perf stat -e cpu-clock} for Row-wise Tiled TILE=32 (\textbf{2.949 s})
+           and Row-wise Tiled TILE=64 (\textbf{2.824 s}).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_5.png}
+  \caption{Machine B -- \texttt{perf stat -e cpu-clock} for Column-wise Tiled TILE=32 (\textbf{3.025 s})
+           and Column-wise Tiled TILE=64 (\textbf{2.894 s}).}
+\end{figure}
+
+%---------- 5.3 ----------
+\subsection{Cache-Misses \texttt{perf stat} Results (Hardware PMU)}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_6.png}
+  \caption{Machine B -- \texttt{perf stat -e cache-misses} for Row-wise Naive and Column-wise Naive.
+           Row Naive: \textbf{23,494,765} cache-misses (cpu\_core), elapsed 3.921 s.
+           Col Naive: \textbf{4,167,362} cache-misses (cpu\_core), elapsed 2.781 s.
+           Row Naive has $\sim$5.6$\times$ more cache-misses -- strided \textbf{B} access
+           thrashes the cache severely.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_7.png}
+  \caption{Machine B -- \texttt{perf stat -e cache-misses} for Row-wise Tiled TILE=16 and
+           Column-wise Tiled TILE=16.
+           Row Tiled 16: \textbf{3,225,837} cache-misses, elapsed 3.038 s.
+           Col Tiled 16: \textbf{3,596,558} cache-misses, elapsed 3.046 s.
+           Tiling dramatically reduces misses compared to naive row-wise.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_8.png}
+  \caption{Machine B -- \texttt{perf stat -e cache-misses} for Row-wise Tiled TILE=32 and TILE=64.
+           Row Tiled 32: \textbf{1,884,925} cache-misses (fewest of any implementation), elapsed 2.891 s.
+           Row Tiled 64: \textbf{3,402,553} cache-misses, elapsed 2.813 s.
+           TILE=32 fits perfectly in L1 cache; TILE=64 spills to L2 yet still runs faster
+           due to lower loop overhead.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_9.png}
+  \caption{Machine B -- \texttt{perf stat -e cache-misses} for Column-wise Tiled TILE=32 and TILE=64.
+           Col Tiled 32: \textbf{3,699,752} cache-misses, elapsed 3.091 s.
+           Col Tiled 64: \textbf{2,536,278} cache-misses, elapsed 2.906 s.
+           Column-wise TILE=64 achieves fewer misses than TILE=32 at column-wise traversal,
+           consistent with larger tiles covering more data per iteration.}
+\end{figure}
+
+%---------- 5.4 ----------
+\subsection{Row-wise Naive -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_10.png}
+  \caption{Machine B -- Row-wise Naive, \texttt{perf report} (cpu-clock).
+           18K samples; event count $\approx$ \textbf{4,738,250,000}.
+           \texttt{multiply\_row\_wise} accounts for \textbf{99.21\%} of CPU time.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{tan_11.png}
+  \caption{Machine B -- Row-wise Naive, \texttt{perf report} (faults).
+           40 samples; event count $\approx$ 3234.
+           \textbf{95.11\%} in \texttt{libc.so.6} (\texttt{\_int\_malloc});
+           3.34\% in \texttt{\_\_mempcpy\_chk}. All faults from heap allocation.}
+\end{figure}
+
+%---------- 5.5 ----------
+\subsection{Column-wise Naive -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_12.png}
+  \caption{Machine B -- Column-wise Naive, \texttt{perf report} (cpu-clock).
+           11K samples; event count $\approx$ \textbf{2,792,000,000}.
+           \texttt{multiply\_column\_wise} accounts for \textbf{98.95\%} of CPU time.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{tan_13.png}
+  \caption{Machine B -- Column-wise Naive, \texttt{perf report} (faults).
+           17 samples; event count $\approx$ 4218.
+           \textbf{96.87\%} in \texttt{libc.so.6}.}
+\end{figure}
+
+%---------- 5.6 ----------
+\subsection{Row-wise Tiled (TILE\_SIZE = 16) -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_14.png}
+  \caption{Machine B -- Row-wise Tiled (16), \texttt{perf report} (cpu-clock).
+           12K samples; event count $\approx$ \textbf{3,087,750,000}.
+           \texttt{multiplyMatrices} accounts for \textbf{99.00\%} of CPU time.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{tan_15.png}
+  \caption{Machine B -- Row-wise Tiled (16), \texttt{perf report} (faults).
+           13 samples; event count $\approx$ 3775.
+           \textbf{96.95\%} in \texttt{libc.so.6}.}
+\end{figure}
+
+%---------- 5.7 ----------
+\subsection{Column-wise Tiled (TILE\_SIZE = 16) -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_16.png}
+  \caption{Machine B -- Column-wise Tiled (16), \texttt{perf report} (cpu-clock).
+           11K samples; event count $\approx$ \textbf{2,900,750,000}.
+           \texttt{multiplyMatrices} accounts for \textbf{98.98\%} of CPU time.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{tan_17.png}
+  \caption{Machine B -- Column-wise Tiled (16), \texttt{perf report} (faults).
+           18 samples; event count $\approx$ 3357.
+           \textbf{97.47\%} in \texttt{libc.so.6}.}
+\end{figure}
+
+%---------- 5.8 ----------
+\subsection{Row-wise Tiled (TILE\_SIZE = 32) -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_18.png}
+  \caption{Machine B -- Row-wise Tiled (32), \texttt{perf report} (cpu-clock).
+           11K samples; event count $\approx$ \textbf{2,857,250,000}.
+           \texttt{multiplyMatrices} accounts for \textbf{98.62\%} of CPU time.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{tan_19.png}
+  \caption{Machine B -- Row-wise Tiled (32), \texttt{perf report} (faults).
+           42 samples; event count $\approx$ 3234.
+           \textbf{95.98\%} in \texttt{libc.so.6}.}
+\end{figure}
+
+%---------- 5.9 ----------
+\subsection{Column-wise Tiled (TILE\_SIZE = 32) -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_20.png}
+  \caption{Machine B -- Column-wise Tiled (32), \texttt{perf report} (cpu-clock).
+           11K samples; event count $\approx$ \textbf{2,793,000,000}.
+           \texttt{multiplyMatrices} accounts for \textbf{98.91\%} of CPU time.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{tan_21.png}
+  \caption{Machine B -- Column-wise Tiled (32), \texttt{perf report} (faults).
+           15 samples; event count $\approx$ 4826.
+           \textbf{96.60\%} in \texttt{libc.so.6}.}
+\end{figure}
+
+%---------- 5.10 ----------
+\subsection{Row-wise Tiled (TILE\_SIZE = 64) -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_22.png}
+  \caption{Machine B -- Row-wise Tiled (64), \texttt{perf report} (cpu-clock).
+           10K samples; event count $\approx$ \textbf{2,735,000,000}.
+           \texttt{multiplyMatrices} accounts for \textbf{98.71\%} of CPU time.
+           Lowest event count on Machine B.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{tan_23.png}
+  \caption{Machine B -- Row-wise Tiled (64), \texttt{perf report} (faults).
+           40 samples; event count $\approx$ 3169.
+           \textbf{94.73\%} in \texttt{libc.so.6}
+           (\texttt{\_int\_malloc} + \texttt{\_\_wmemchr\_ifunc}).}
+\end{figure}
+
+%---------- 5.11 ----------
+\subsection{Column-wise Tiled (TILE\_SIZE = 64) -- \texttt{perf report}}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{tan_24.png}
+  \caption{Machine B -- Column-wise Tiled (64), \texttt{perf report} (cpu-clock).
+           11K samples; event count $\approx$ \textbf{2,766,750,000}.
+           \texttt{multiplyMatrices} accounts for \textbf{98.75\%} of CPU time.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{tan_25.png}
+  \caption{Machine B -- Column-wise Tiled (64), \texttt{perf report} (faults).
+           26 samples; event count $\approx$ 3208.
+           \textbf{96.79\%} in \texttt{libc.so.6}.}
+\end{figure}
+
+%---------- 5.12 ----------
+\subsection{Machine B -- Summary and Tile-Size Comparison Tables}
+
+\begin{table}[H]
+  \centering
+  \caption{Machine B (x86-64 Laptop) -- Complete Performance Summary}
+  \label{tab:machineB_full}
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{Implementation} & \textbf{Elapsed (s)} & \textbf{Event Count} & \textbf{Fn \%} & \textbf{Cache-Misses} & \textbf{Faults} \\
+    \midrule
+    Row-wise Naive           & 3.921 & 4,738,250,000 & 99.21\% & 23,494,765 & 40 \\
+    Column-wise Naive        & 2.781 & 2,792,000,000 & 98.95\% &  4,167,362 & 17 \\
+    Row-wise Tiled (16)      & 3.038 & 3,087,750,000 & 99.00\% &  3,225,837 & 13 \\
+    Column-wise Tiled (16)   & 3.046 & 2,900,750,000 & 98.98\% &  3,596,558 & 18 \\
+    Row-wise Tiled (32)      & 2.891 & 2,857,250,000 & 98.62\% & 1,884,925 & 42 \\
+    Column-wise Tiled (32)   & 3.091 & 2,793,000,000 & 98.91\% &  3,699,752 & 15 \\
+    Row-wise Tiled (64)      & 2.813 & 2,735,000,000 & 98.71\% &  3,402,553 & 40 \\
+    Column-wise Tiled (64)   & 2.906 & 2,766,750,000 & 98.75\% &  2,536,278 & 26 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Machine B -- Effect of Tile Size on Elapsed Time (seconds)}
+  \label{tab:machineB_tiles_time}
+  \setlength{\tabcolsep}{10pt}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Access Pattern} & \textbf{TILE = 16} & \textbf{TILE = 32} & \textbf{TILE = 64} \\
+    \midrule
+    Row-wise Tiled    & 3.038 & 2.891 & \textbf{2.813} \\
+    Column-wise Tiled & 3.046 & 3.091 & \textbf{2.906} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Machine B -- Effect of Tile Size on Hardware Cache-Misses (cpu\_core counter)}
+  \label{tab:machineB_tiles_cache}
+  \setlength{\tabcolsep}{8pt}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Access Pattern} & \textbf{TILE = 16} & \textbf{TILE = 32} & \textbf{TILE = 64} \\
+    \midrule
+    Row-wise Tiled    & 3,225,837 & \textbf{1,884,925} & 3,402,553 \\
+    Column-wise Tiled & 3,596,558 &          3,699,752 & \textbf{2,536,278} \\
+    \midrule
+    \textit{Row Naive (ref.)}  & \multicolumn{3}{c}{\textit{23,494,765 (no tiling)}} \\
+    \textit{Col Naive (ref.)}  & \multicolumn{3}{c}{\textit{4,167,362 (no tiling)}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Key findings for Machine B:}
+\begin{itemize}
+  \item \textbf{Row-wise Naive has dramatically more cache-misses (23.5 million)} than any
+        other variant -- confirming that strided access to \textbf{B} (\texttt{B[k][j]}) causes
+        severe cache thrashing on x86-64.
+  \item \textbf{Column-wise Naive is surprisingly fast (2.781 s)} with only 4.2 million misses.
+        The x86-64 hardware prefetcher appears to handle column-wise strided access efficiently.
+  \item \textbf{Row-wise Tiled TILE=32 achieves the fewest cache-misses (1,884,925)} because
+        three $32\times32$ blocks ($3 \times 4096 = 12$ KB) fit comfortably in a 32 KB L1 cache.
+  \item \textbf{Row-wise Tiled TILE=64 is the fastest (2.813 s)} despite having more misses
+        than TILE=32 -- reduced loop-iteration overhead and boundary-check cost outweigh the
+        slight increase in L1 spill to L2.
+  \item \textbf{All implementations are fully compute-bound;} page faults occur exclusively
+        during heap allocation.
+\end{itemize}
+
+%==========================================================
+\section{Deep Inference Analysis}
+%==========================================================
+\input{deep_inference_generated.tex}
+
+%==========================================================
+\section{Cross-Machine Comparison and Conclusion}
+%==========================================================
+
+\subsection{Cross-Machine Elapsed Time Comparison}
+
+\begin{table}[H]
+  \centering
+  \caption{Elapsed Time Comparison: Machine A vs.\ Machine A2 vs.\ Machine B}
+  \label{tab:cross}
+  \setlength{\tabcolsep}{7pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Implementation} & \textbf{Machine A (s)} & \textbf{Machine A2 (s)} & \textbf{Machine B (s)} \\
+    \midrule
+    Row-wise Naive           & 2.986 & 2.85 & 3.921 \\
+    Column-wise Naive        & 2.803 & 2.80 & 2.781 \\
+    Row-wise Tiled (16)      & 3.000 & 2.66 & 3.038 \\
+    Column-wise Tiled (16)   & 3.041 & 2.82 & 3.046 \\
+    Row-wise Tiled (32)      & 2.947 & 3.34 & 2.891 \\
+    Column-wise Tiled (32)   & 2.969 & 3.43 & 3.091 \\
+    Row-wise Tiled (64)      & 2.919 & 3.32 & 2.813 \\
+    Column-wise Tiled (64)   & 2.939 & 3.21 & 2.906 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Note:} Machine A and Machine B elapsed times come from Linux \texttt{perf stat}
+runs. Machine A2 elapsed values come from Time Profiler captures and are useful for trend
+comparison, but not a strict one-to-one replacement for retired-event PMU timing.
+
+\subsection{Integrated Deep-Inference Summary}
+
+The deep-inference analysis in Section 7 adds microarchitectural explanations behind the
+measured timings and counters. Key integrated outcomes are:
+
+\begin{itemize}
+  \item \textbf{Row-major memory layout explains the naive gap.}
+        In naive row-wise multiplication, \texttt{B[k][j]} causes column-stride loads
+        (4096-byte stride for N=1024), yielding poor cache-line utilization and large miss pressure.
+  \item \textbf{Tiling fixes locality by changing access shape, not arithmetic complexity.}
+        Tiled traversal converts B accesses into short sequential row segments inside each tile,
+        sharply improving spatial and temporal locality.
+  \item \textbf{Miss count and elapsed time optimize at different tile sizes.}
+        On x86, TILE=32 minimizes misses while TILE=64 minimizes elapsed time due to lower outer-loop overhead.
+  \item \textbf{Prefetchers materially alter observed behavior.}
+        Hardware prefetch and cache hierarchy policies explain why some strided patterns
+        are less costly on one architecture than another.
+  \item \textbf{Counter semantics matter.}
+        Linux \texttt{perf} counters are retired-event based, while Xcode CPU Counters include
+        speculative activity; absolute values should not be directly equated without context.
+  \item \textbf{Performance is constrained by latency, reuse distance, and MLP.}
+        Out-of-order execution and memory-level parallelism hide part of miss latency, but locality
+        still determines the dominant runtime trend.
+\end{itemize}
+
+\subsection{Conclusion}
+
+This experiment profiled eight $1024 \times 1024$ matrix multiplication implementations on
+three execution environments -- an AArch64 UTM VM (Machine A), a native Apple Silicon M1
+macOS machine (Machine A2), and a native x86-64 Linux laptop (Machine B) -- to understand
+how memory access patterns, tile sizes, and underlying architecture collectively determine
+real-world performance.
+
+The core findings are:
+
+\begin{itemize}
+  \item \textbf{Tiling dramatically reduces cache-misses and improves reuse distance.}
+        On Machine B (where hardware PMU data is available), row-wise naive incurred
+        23.5 million cache-misses versus only 1.9 million for row-wise TILE=32 -- a
+        $\sim$12$\times$ reduction. This directly explains the 1.1 second performance gap
+        between them (3.921 s vs.\ 2.891 s).
+
+  \item \textbf{Optimal tile size is platform-dependent and metric-dependent.}
+        Machine B shows best elapsed time with row-wise TILE=64, while Machine A2
+        (Xcode Time Profiler runs) shows best elapsed time with row-wise TILE=16.
+        Section 7 also shows cases where minimum misses and minimum time occur at
+        different tile sizes, which is expected when loop overhead and cache behavior trade off.
+
+  \item \textbf{Row-wise generally outperforms column-wise} at matching tile sizes
+        across all three environments. C's row-major memory layout still favours
+        row-wise traversal with better spatial locality.
+
+  \item \textbf{Architecture, prefetching, and tooling all matter.}
+        Machine A2 adds native Apple Silicon profiling with CPU Counters and Time Profiler,
+        where tiled 16 achieves the lowest elapsed time (2.66 s) and far fewer L1D load
+        misses than naive row-wise execution.
+
+  \item \textbf{Counter availability and semantics depend on platform and profiler.}
+        The Linux \texttt{cache-misses} PMU event is unavailable on Machine A (UTM VM),
+        available on Machine B (native Linux), and Machine A2 provides alternate hardware
+        visibility through Xcode CPU Counters that include speculative activity.
+
+  \item \textbf{All implementations remain compute-dominant}, and page-fault/page-in
+        measurements are dominated by memory allocation/setup phases.
+\end{itemize}
+
+In conclusion, the assignment now combines measured profiling data with deep microarchitectural
+inference. Profiling tools (\texttt{perf} on Linux and Instruments on macOS) bridge high-level
+code and low-level hardware behaviour, while locality analysis, prefetch effects, and counter
+semantics explain \emph{why} each implementation behaves the way it does. This combined approach
+is the correct methodology for systems-level performance engineering.
+
+%==========================================================
+\end{document}

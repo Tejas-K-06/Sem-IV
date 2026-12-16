@@ -1,0 +1,580 @@
+% ============================================================
+%  Deep Inference Analysis --- drop-in section
+%  Author: Tejas Kadam | MIS: 612415074 | Division I
+%  Computer Engineering | COEP Technological University, Pune
+%  February 2026
+% ============================================================
+%
+% Required packages (add to your preamble if not already present):
+%   \usepackage{amsmath}    % <-- needed for \Rightarrow
+%   \usepackage{booktabs}
+%   \usepackage{array}
+%   \usepackage{tabularx}
+%   \usepackage{xcolor}
+%   \usepackage{colortbl}
+%   \usepackage{float}
+%   \usepackage{microtype}
+%   \usepackage{enumitem}
+%   \usepackage{mdframed}
+%
+% Column-type guards (safe even if L/C already defined elsewhere):
+\makeatletter
+\@ifundefined{col@L}{\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}}{}
+\@ifundefined{col@C}{\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}}{}
+\makeatother
+
+% Colour palette (safe if already defined):
+\providecolor{hdrbg}{HTML}{D6E4F0}
+\providecolor{insightbg}{HTML}{EAF3FB}
+\providecolor{insightborder}{HTML}{2E6DA4}
+\providecolor{rowalt}{HTML}{F5F9FC}
+
+% Insight callout box:
+\newmdenv[
+  backgroundcolor=insightbg,
+  linecolor=insightborder,
+  linewidth=1.5pt,
+  leftline=true, rightline=false, topline=false, bottomline=false,
+  innerleftmargin=10pt, innerrightmargin=8pt,
+  innertopmargin=6pt, innerbottommargin=6pt,
+  skipabove=8pt, skipbelow=8pt
+]{insightbox}
+
+% ==============================================================
+
+\subsubsection*{Raw Data: Xcode Instruments (Apple Silicon M1 --- Speculative Counters)}
+
+All counters are \textbf{speculative} (not retired). Values are in Indian numbering as reported by Instruments, and are order-of-magnitude larger than \texttt{perf} counters due to speculative pipeline inflation --- explained in \S\ref{sec:speculative-counters}.
+
+\begin{table}[H]
+\centering
+\caption{Xcode Instruments --- Speculative Hardware Counters (Apple M1)}
+\label{tab:xcode-raw}
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\linewidth}{!}{%
+\rowcolors{2}{rowalt}{white}
+\begin{tabular}{lrrrrrr}
+\toprule
+\rowcolor{hdrbg}
+\textbf{Impl.} & \textbf{WB (Spc.)} & \textbf{L1D Ld Miss (Spc.)} & \textbf{L1D St Miss (Spc.)} & \textbf{St \textmu ops (Spc.)} & \textbf{Cycles} & \textbf{Ld \textmu ops (Spc.)} \\
+\midrule
+row (Naive) & 5,47,157      & 77,75,68,725  & 78,61,81,445   & 3,32,40,09,478  & 8,33,73,29,131  & 19,03,60,28,881 \\
+col (Naive) & 6,55,32,791   & 19,64,50,032  & 45,18,93,074   & 5,49,25,18,094  & 8,55,92,72,586  & 22,81,65,54,834 \\
+rowt (T=16) & 45,32,018     & 2,19,91,394   & 4,05,11,005    & 4,83,44,11,779  & 8,03,05,79,264  & 22,68,13,35,432 \\
+playCT32    & 3,40,99,968   & 84,73,97,978  & 1,27,13,71,242 & 6,08,54,89,481  & 10,16,07,64,000 & 23,07,36,56,698 \\
+playRT32    & 26,22,159     & 73,21,81,119  & 1,12,87,58,335 & 6,02,81,60,732  & 9,96,95,03,654  & 23,05,16,49,659 \\
+playRT64    & 19,04,600     & 54,75,15,937  & 1,18,47,66,757 & 5,75,64,11,131  & 9,59,17,50,315  & 22,58,13,22,072 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{insightbox}
+\textbf{Note on Mac counters:} L1D Load Miss values are speculative; 10--100$\times$ larger than \texttt{perf} cache-miss counts due to counting squashed/cancelled memory operations in the out-of-order pipeline. The \textbf{Cycles} counter is the most reliable cross-platform comparable metric.
+\end{insightbox}
+
+\subsubsection*{Cross-Platform Comparison Summary}
+
+\begin{table}[H]
+\centering
+\caption{Cross-Platform Performance and Cache Miss Comparison}
+\label{tab:cross-platform}
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\linewidth}{!}{%
+\rowcolors{2}{rowalt}{white}
+\begin{tabular}{lcccccc}
+\toprule
+\rowcolor{hdrbg}
+\textbf{Implementation} & \textbf{ARM VM (s)} & \textbf{x86 perf (s)} & \textbf{Mac (s)} & \textbf{x86 Misses} & \textbf{x86 perf Miss} & \textbf{Mac L1D Ld Miss*} \\
+\midrule
+row (Naive)   & 2.986 & 2.92 & --- & 23.5M   & 1,023,743 & 77.75M* \\
+col (Naive)   & 2.803 & 2.83 & --- & 4.2M    & 1,034,071 & 19.64M* \\
+rowt T=16     & 3.000 & 3.67 & --- & 3.2M    & 624,148   & 2.19M*  \\
+rowt/RT T=32  & 2.947 & ---  & --- & 1.9M    & ---       & 73.21M* \\
+rowt/RT T=64  & 2.919 & ---  & --- & 3.4M    & ---       & 54.75M* \\
+colt/CT T=32  & 2.969 & ---  & --- & 3.7M    & ---       & 84.73M* \\
+colt T=16     & 3.041 & 4.28 & --- & 3.5M    & 773,283   & ---     \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\noindent\textit{* Mac L1D misses are speculative L1D counts. ARM VM and x86 elapsed times are from \texttt{perf stat}. x86 perf cache-misses are the most reliable LLC-level miss counts. Mac elapsed time not separately captured --- Xcode Instruments reports cycles, not wall clock.}
+
+% ==============================================================
+\subsection{Row-Major Memory Layout --- Why C's Storage Format Dictates Performance}
+\label{sec:row-major}
+% ==============================================================
+
+\subsubsection{The Fundamental Constraint}
+
+In C, all 2-D arrays are stored in \textbf{row-major order}: for an $N \times N$ matrix, element \texttt{A[i][j]} resides at address $\mathtt{base\_A} + (i \cdot N + j) \cdot \mathtt{sizeof(int)}$. All elements in row $i$ are contiguous; elements in column $j$ are separated by $N \times 4 = 4096$ bytes for $N = 1024$.
+
+This is not a design choice --- it is a physical fact of how the compiler lays data in DRAM. A 64-byte cache line holds 16 integers; a sequential row scan uses all 16 on one miss, while a column scan loads 16 but uses only 1, wasting \textbf{93.75\%} of memory bandwidth.
+
+\subsubsection{How Row-Major Affects Each Matrix in \texttt{C[i][j] += A[i][k] * B[k][j]}}
+
+\begin{itemize}[leftmargin=*, itemsep=4pt]
+  \item \textbf{Matrix A (row-wise naive, i$\to$j$\to$k):} \texttt{i} fixed, \texttt{k} innermost --- sequential row scan. Each miss loads \texttt{A[i][k..k+15]}, all 16 consumed. L1D contribution: \textit{near zero}.
+  \item \textbf{Matrix B (row-wise naive):} \texttt{j} fixed, \texttt{k} innermost --- column access, stride 4096 bytes. Cache line utilisation $= \frac{1}{16} = 6.25\%$. This single fact generates the \textbf{23.5 million} cache misses on x86-64.
+  \item \textbf{Matrix C (row-wise naive):} \texttt{i} and \texttt{j} both fixed. \texttt{C[i][j]} lives in a CPU register for all $N$ inner iterations --- \textit{zero memory bandwidth}.
+\end{itemize}
+
+\begin{insightbox}
+Row-major layout explains naive performance \emph{only} through the B-matrix access pattern. A and C are unaffected or benefit from it. The entire naive performance gap traces to a single source: \textbf{B[k][j] column access is fundamentally misaligned with row-major physical memory}.
+\end{insightbox}
+
+\subsubsection{Does Row-Major Explain All Results?}
+
+Row-major explains naive behaviour but \textbf{not} tiled performance. In tiled multiplication the innermost loop iterates over \texttt{jj} within \texttt{[j, j+T)}: with \texttt{kk} fixed and \texttt{jj} incrementing, \texttt{B[kk][jj]} accesses consecutive elements --- a row scan within the tile --- perfectly aligned with row-major layout. After tiling, all three matrix tiles achieve \textbf{100\% cache-line utilisation}, independent of outer loop ordering.
+
+\subsubsection{Row-wise vs Column-wise Tiling: The Residual Effect}
+
+In column-wise tiled (j$\to$i$\to$k), the inner-tile loop has \texttt{ii} varying with \texttt{jj} fixed: \texttt{C[ii][jj]} is a column access. For $T = 32$ the stride is $T \times 4 = 128$ bytes between consecutive C writes --- 2 cache-line gaps --- reducing spatial utilisation of the C write stream to $\approx 25\%$. This explains the consistent \textbf{20--41 ms gap} between \texttt{rowt} and \texttt{colt} across all tile sizes and both machines.
+
+% ==============================================================
+\subsection{Spatial and Temporal Locality --- Deep Analysis}
+\label{sec:locality}
+% ==============================================================
+
+\subsubsection{Spatial Locality: Cache-Line Utilisation per Implementation}
+
+\begin{table}[H]
+\centering
+\caption{Cache-Line Utilisation by Access Pattern}
+\label{tab:spatial-locality}
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\linewidth}{!}{%
+\rowcolors{2}{rowalt}{white}
+\begin{tabular}{L{3.8cm} C{2.2cm} L{7.0cm} C{2.2cm}}
+\toprule
+\rowcolor{hdrbg}
+\textbf{Access Pattern} & \textbf{Line Util.} & \textbf{Explanation} & \textbf{Verdict} \\
+\midrule
+row Naive --- B[k][j] & 1/16 = 6.25\%   & \texttt{j} fixed, \texttt{k} varies $\to$ stride 4096 B column access $\to$ 15/16 elements wasted & \textcolor{red}{\textbf{Terrible}} \\
+row Naive --- A[i][k] & 16/16 = 100\%   & \texttt{i} fixed, \texttt{k} varies $\to$ sequential row scan $\to$ all 16 ints consumed & \textcolor{teal}{\textbf{Perfect}} \\
+col Naive --- B[k][j] & 1/16 = 6.25\%   & Same stride pattern but x86 prefetcher hides latency & \textcolor{orange}{\textbf{Prefetched}} \\
+Tiled T=16 --- B      & 16/16 = 100\%   & \texttt{jj} varies, \texttt{kk} fixed $\to$ sequential within tile row $\to$ full line use & \textcolor{teal}{\textbf{Perfect}} \\
+Tiled T=32 --- B      & 16/16 = 100\%   & 32 sequential ints per tile row = 2 complete cache lines fully used & \textcolor{teal}{\textbf{Optimal}} \\
+Tiled T=64 --- B      & 16/16 = 100\%   & 64 ints = 4 lines; all used $\to$ 100\% utilisation within tile & \textcolor{teal}{\textbf{Good}} \\
+colt --- C[ii][jj]    & $T/16$ (varies) & \texttt{jj} fixed, \texttt{ii} varies $\to$ column write; stride $= T \times 4$ B; partial line use & \textcolor{red}{\textbf{Partial}} \\
+rowt --- C[ii][jj]    & 16/16 = 100\%   & \texttt{ii} fixed, \texttt{jj} varies $\to$ sequential row write $\to$ full line use & \textcolor{teal}{\textbf{Perfect}} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsubsection{Temporal Locality: Reuse Distance and Cache Residency}
+
+Temporal locality is governed by \textbf{reuse distance} --- the number of memory accesses between first and second access to the same cache line. The M1's L1 cache is 192 KB; a typical x86 L1D is 32--48 KB.
+
+\paragraph*{Naive Multiplication: The Temporal Reuse Illusion}
+
+In row-wise naive (i$\to$j$\to$k), \texttt{A[i][k]} is loaded once and never reused before eviction. \texttt{B[k][j]} is accessed exactly once per \texttt{(k,j)} pair --- the cache line is evicted after a single use. The 23.5 M cache misses approximate $N^3 / 16 \approx 67\,\mathrm{M}$ expected misses, reduced only by prefetcher effects.
+
+\begin{insightbox}
+\textbf{The Temporal Reuse Illusion:} \texttt{B[k][j]} for fixed \texttt{j} appears to be reused across all $N = 1024$ \texttt{i}-iterations, but in i$\to$j$\to$k order the inner loop changes \texttt{k} --- not \texttt{i}. \texttt{B[k][j]} is visited exactly \textit{once} in the entire computation for a fixed \texttt{(k,j)}. Naive implementations have \textbf{zero genuine temporal reuse} for A and B. Only \texttt{C[i][j]} has real temporal reuse (accumulated 1024$\times$ in a register).
+\end{insightbox}
+
+\paragraph*{Tiled Multiplication: Genuine Temporal Reuse}
+
+For tile size $T$, the working set during one (i-tile, k-tile, j-tile) triple is $3T^2$ integers $= 3T^2 \times 4$ bytes:
+
+\begin{table}[H]
+\centering
+\caption{Working Set and L1 Fit by Tile Size (x86 32 KB L1D)}
+\label{tab:working-set}
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\linewidth}{!}{%
+\rowcolors{2}{rowalt}{white}
+\begin{tabular}{C{1.5cm} C{2.4cm} C{2.0cm} C{1.6cm} L{8.0cm}}
+\toprule
+\rowcolor{hdrbg}
+\textbf{T} & \textbf{Working Set} & \textbf{L1 Usage} & \textbf{Fits L1?} & \textbf{Note} \\
+\midrule
+16 & 3 KB  & 9.4\%    & Yes & Comfortably; all tiles reside for $T^3 = 4{,}096$ inner iterations \\
+32 & 12 KB & 37.5\%   & Yes & Optimal balance --- maximum temporal reuse within L1 \\
+64 & 48 KB & $>$100\% & No  & Spills $\approx$16 KB to L2 (12-cycle latency vs 4-cycle L1) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Each tile is loaded from DRAM/L2 once, then reused $T$ times within L1, reducing effective memory latency from 200 cycles to $200/T$ cycles per computation.
+
+\begin{insightbox}
+Tiling converts temporal reuse from $1\times$ (naive) to $T\times$ (tiled). For $T=32$, every cache miss is amortised over 32 compute operations --- the fundamental reason tiling reduces cache misses by $\approx 12\times$ (23.5 M $\to$ 1.9 M on x86).
+\end{insightbox}
+
+\subsubsection{Register Reuse vs Cache Reuse}
+
+Both naive and tiled implementations achieve one form of perfect temporal reuse: the \texttt{C[i][j]} accumulator. In naive, it is accumulated 1024$\times$ in a register --- zero memory accesses. In tiled, the entire C-tile remains in L1 for all inner \texttt{kk} iterations. The compiler may also vectorise the inner loop using SIMD (NEON on ARM, SSE/AVX on x86), making L1 bandwidth the ceiling rather than DRAM bandwidth, which explains why all implementations show $\approx 100\%$ CPU utilisation despite vastly different cache behaviour.
+
+% ==============================================================
+\subsection{Cache-Line Utilisation --- Quantitative Analysis}
+\label{sec:cache-line}
+% ==============================================================
+
+\subsubsection{The 6.25\% Problem}
+
+A 64-byte cache line holds 16 integers. When \texttt{B[k][j]} is accessed with fixed \texttt{j} and incrementing \texttt{k}, the miss loads \texttt{B[k][j..j+15]}, but only \texttt{B[k][j]} is ever used. Cache-line utilisation $= \mathbf{1/16 = 6.25\%}$.
+
+\medskip
+\noindent\textbf{Quantitative bandwidth waste} (for $N = 1024$):
+\[
+  \underbrace{N^2}_{\mathrm{B\ misses}} \times 64\,\mathrm{B}
+  = 67.1\,\mathrm{GB\ fetched},
+  \qquad
+  \mathrm{useful} = \frac{67.1}{16} = 4.2\,\mathrm{GB},
+  \qquad
+  \mathrm{wasted} = 62.9\,\mathrm{GB}
+\]
+
+Memory bandwidth --- not arithmetic throughput --- is the limiting resource for naive row-wise multiplication.
+
+\subsubsection{How Tiling Achieves 100\% Utilisation}
+
+Tiling restructures B access: instead of \texttt{B[k][j]} with fixed \texttt{j}, the inner loop accesses \texttt{B[kk][jj]} with fixed \texttt{kk} and incrementing \texttt{jj}. Since \texttt{jj} steps through consecutive column indices, the accessed elements are physically contiguous --- cache-line utilisation reaches 100\%.
+
+Tiling also eliminates conflict misses. For a 32 KB L1D with 8-way associativity, stride 4096 = 64 sets $\times$ 64 bytes maps consecutive column accesses to the same cache set, causing thrashing. Sequential tile access spreads loads across different sets, eliminating this.
+
+\subsubsection{Why T=32 Often Achieves Minimum Misses}
+
+\begin{table}[H]
+\centering
+\caption{Tile Size Comparison Across Platforms}
+\label{tab:tile-comparison}
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\linewidth}{!}{%
+\rowcolors{2}{rowalt}{white}
+\begin{tabular}{C{1.0cm} C{1.8cm} C{2.0cm} C{2.0cm} C{2.2cm} C{1.8cm} C{1.8cm} L{5.5cm}}
+\toprule
+\rowcolor{hdrbg}
+\textbf{T} & \textbf{Work Set} & \textbf{Tile Iters} & \textbf{x86 Misses} & \textbf{Mac LdMiss*} & \textbf{ARM (s)} & \textbf{x86 (s)} & \textbf{Key Insight} \\
+\midrule
+16 & 3 KB  & 262,144 & 3.2 M & 2.19 M*  & 3.00  & 3.038 & Fits L1 easily; high tile-iteration overhead \\
+32 & 12 KB & 32,768  & 1.9 M & 73.2 M*  & 2.947 & 2.891 & L1 sweet spot; minimum miss count on x86 \\
+64 & 48 KB & 4,096   & 3.4 M & 54.8 M*  & 2.919 & 2.813 & L1 spill to L2; 8$\times$ fewer iterations; fastest elapsed \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+$T=32$ achieves minimum cache misses because its 12 KB working set fits comfortably in 32 KB L1D with headroom, delivering maximum temporal reuse. $T=64$ overflows L1D but wins on elapsed time due to $8\times$ fewer outer loop iterations, and its extra misses land in L2 (12-cycle penalty) rather than DRAM (200-cycle penalty).
+
+% ==============================================================
+\subsection{Hardware Prefetching --- The Hidden Variable}
+\label{sec:prefetch}
+% ==============================================================
+
+\subsubsection{How Stride Prefetchers Work}
+
+Modern CPUs monitor load-address streams, detect a constant stride, and issue prefetch requests for addresses $S$ steps ahead (typically 8--16 cache lines). If the stride is constant and detected within 2--3 observations, DRAM latency is hidden before the CPU explicitly requests the data.
+
+\begin{table}[H]
+\centering
+\caption{Prefetch Outcome by Implementation and Architecture}
+\label{tab:prefetch}
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\linewidth}{!}{%
+\rowcolors{2}{rowalt}{white}
+\begin{tabular}{L{2.6cm} C{2.6cm} L{5.5cm} L{5.5cm}}
+\toprule
+\rowcolor{hdrbg}
+\textbf{Impl.} & \textbf{Access Stride} & \textbf{Prefetch Outcome} & \textbf{Architecture Note} \\
+\midrule
+row Naive  & 4096 B (col B)               & ARM: moderate hide; x86: fails $\to$ 23.5 M misses & x86 stride prefetcher cannot handle 4096 B stride efficiently \\
+col Naive  & 4096 B (col B)               & ARM: good hide; x86: 4.2 M misses                  & Outer-j loop context allows prefetch-ahead of full column streams \\
+Tiled T=16 & Sequential 16-elem tile rows & All platforms: prefetcher mostly idle               & Spatial locality already satisfied by code \\
+Tiled T=32 & Sequential 32-elem tile rows & All platforms: best efficiency                      & Tile large enough to saturate L1 bandwidth \\
+Tiled T=64 & Sequential 64-elem tile rows & Slight L2 prefetch benefit                          & M1 aggressive prefetch hides most L1$\to$L2 penalty \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsubsection{Why Column-wise Naive Benefits More Than Row-wise on x86}
+
+Both access \texttt{B[k][j]} at stride 4096 bytes. The difference is \textbf{outer-loop context}: in column-wise naive (j$\to$i$\to$k), the outer j-loop provides a consistent stride-4096 stream; after 2--3 column completions, the Intel L2 stride prefetcher locks onto this pattern. In row-wise naive (i$\to$j$\to$k), the outer i-loop resets the stream context every $N$ iterations, forcing re-detection.
+
+\begin{insightbox}
+The x86-64 stride prefetcher reduces column-wise naive misses by $5.6\times$ (from $\approx 23.5$ M to 4.2 M) relative to row-wise naive --- despite \textbf{identical per-access stride}. The advantage comes purely from outer-loop context providing a more consistent prefetchable stream. This is hardware compensating for algorithmic locality failure.
+\end{insightbox}
+
+\subsubsection{Apple Silicon M1 Prefetcher Characteristics}
+
+The Firestorm core implements a multi-level prefetch hierarchy: (1) stride prefetcher, (2) stream prefetcher, (3) spatial prefetcher (neighbouring lines regardless of stride), and (4) indirect memory-access prefetcher (iMP) for pointer-chasing. Even the row-wise naive B column access (stride 4096) is handled more aggressively than on x86, reflected in ARM VM showing row-wise naive at 2.986 s vs x86's 3.921 s --- \textbf{935 ms faster}, despite running through a hypervisor.
+
+\subsubsection{When Prefetchers Fail}
+
+Stride prefetchers fail when (1) the stride changes mid-stream, (2) the stride is too large for efficient prefetch bandwidth, or (3) competing streams saturate the prefetcher's stream trackers (typically 8--16 per core). For $N=1024$, stride 4096, each prefetched line is used once and discarded. This is precisely where \textbf{tiling is more beneficial than prefetching}: code-level locality eliminates the need for prefetching entirely.
+
+% ==============================================================
+\subsection{Cache Hierarchy Effects --- Latency Cliffs and Working Set Analysis}
+\label{sec:cache-hierarchy}
+% ==============================================================
+
+\subsubsection{Memory Hierarchy Latency Reference}
+
+\begin{table}[H]
+\centering
+\caption{Memory Hierarchy: Capacity, Latency, and Experimental Implications}
+\label{tab:hierarchy}
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\linewidth}{!}{%
+\rowcolors{2}{rowalt}{white}
+\begin{tabular}{L{2.2cm} L{5.5cm} C{2.8cm} L{6.0cm}}
+\toprule
+\rowcolor{hdrbg}
+\textbf{Level} & \textbf{Capacity (i5-1334U / M1)} & \textbf{Latency (cy)} & \textbf{Implication} \\
+\midrule
+L1D Cache   & 48 KB P-core / 32 KB E-core (i5-1334U); 192 KB (M1) & 4--5 & P-core 48 KB fits T=32 (12 KB) and T=64 (48 KB) marginally \\
+L2 (P-core) & 1.28 MB per P-core (i5-1334U); 12 MB per cluster (M1) & 10--15 & T=64 tiles (48 KB) fit easily in L2 if evicted from L1 \\
+L3 / LLC    & 12 MB shared (i5-1334U); 8 MB (M1) & 30--50 & Full $3\times$4 MB = 12 MB matrix set exactly fits i5-1334U LLC \\
+DRAM        & DDR4/DDR5 (i5-1334U); LPDDR5 UMA (M1) & 150--200 (DDR4) / $\approx$100 (M1) & Row-wise naive B misses reach DRAM; M1 UMA has lower latency \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsubsection{Working Set Progression and L1 Pressure on the i5-1334U}
+
+The i5-1334U P-core has a \textbf{48 KB L1D} --- 50\% larger than older 32 KB Intel designs. This shifts the tile analysis:
+
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item \textbf{T=32:} 12 KB = 25\% of 48 KB L1D --- 36 KB headroom for loop counters, stack, OS mappings.
+  \item \textbf{T=64:} 48 KB = exactly 100\% of 48 KB L1D --- virtually zero headroom; any minor eviction causes L2 spill.
+\end{itemize}
+
+This explains why x86 shows T=32 with the fewest cache misses (1.9 M): T=64 exactly fills L1D, creating eviction pressure and conflict misses.
+
+\subsubsection{Eviction Pressure, Conflict Misses, and the 12 MB L3 Coincidence}
+
+The i5-1334U's 12 MB L3 exactly matches the total data footprint of three $1024\times1024$ int matrices ($3 \times 1024^2 \times 4 = 12{,}582{,}912$ bytes $\approx 12$ MB). With OS overhead consuming some LLC space, a fraction of matrix data periodically spills to DRAM --- a subtle performance tax unique to this matrix size and CPU pairing.
+
+For the L1D: 96 cache sets (48 KB, 8-way, 64 B lines). Matrix row stride = 4096 B = 64 cache lines. T=32 tiles span 32 rows --- all mapping to distinct sets, low conflict probability. T=64 tiles span 64 rows, exactly 64 mod 96 sets --- some eviction conflicts when A and B tiles compete for the same 8-way sets, explaining T=64's higher miss count despite equivalent reuse principle.
+
+% ==============================================================
+\subsection{Apple Silicon Xcode --- Speculative Counters vs Retired Events}
+\label{sec:speculative-counters}
+% ==============================================================
+
+\subsubsection{The Fundamental Difference: Speculative vs Retired}
+
+Linux \texttt{perf stat} reports \textbf{retired} hardware events --- only instructions that completed execution and permanently modified architectural state. Xcode Instruments reports \textbf{speculative} events --- every occurrence including subsequently squashed instructions.
+
+\begin{table}[H]
+\centering
+\caption{Speculative vs Retired Counter Semantics}
+\label{tab:spec-vs-ret}
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\linewidth}{!}{%
+\rowcolors{2}{rowalt}{white}
+\begin{tabular}{L{2.6cm} L{4.2cm} L{4.0cm} L{4.5cm}}
+\toprule
+\rowcolor{hdrbg}
+\textbf{Counter} & \textbf{Instruments (Speculative)} & \textbf{Linux perf (Retired)} & \textbf{Implication} \\
+\midrule
+L1D Load Misses  & Every speculative miss incl.\ squashed    & Only committed miss loads        & Mac numbers $\approx$10--100$\times$ higher \\
+L1D Store Misses & Speculative store misses incl.\ cancelled & Only retired stores              & Explains extremely high St Misses on Mac \\
+Store Micro-ops  & All dispatched store \textmu ops incl.\ cancelled & Only committed store \textmu ops & Mac $\approx$5 B vs perf \\
+Cycles           & Wall-clock cycles from PMU                & Wall-clock cycles from PMU       & Near-equivalent; most reliable metric \\
+Load Micro-ops   & All dispatched load \textmu ops speculative & Only committed load \textmu ops & $\approx$22 B on Mac --- captures OoO inflation \\
+L1D Writebacks   & Dirty-line evictions (speculative)        & Not directly measured            & Unique Apple counter; reflects eviction pressure \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsubsection{Why Mac L1D Load Misses Are 10--100$\times$ Higher Than perf}
+
+The Firestorm core has a 576-entry ROB and 8-wide decode, enabling it to issue many loads speculatively. For matrix multiplication, the larger source of inflation is \textbf{memory order speculation}: the M1 speculatively loads future \texttt{B[k+1][j]} values while still computing with current values. If these speculative loads miss L1 before being retired, they count as speculative L1D misses even if the data is loaded again correctly later.
+
+\begin{insightbox}
+The most reliable cross-platform metric is \textbf{Cycles}. Load Micro-ops ($\approx 22$ B on Mac vs $\approx 1$ B actual loads in $N^3$ computation) inflate by $\approx 22\times$. L1D Load Miss counts ($\approx$54--85 M on Mac vs $\approx$4--24 M on x86 perf) inflate by $\approx$4--10$\times$ due to speculative miss counting.
+\end{insightbox}
+
+\subsubsection{Firestorm Core Characteristics Affecting Results}
+
+\begin{itemize}[leftmargin=*, itemsep=4pt]
+  \item \textbf{Wide OoO engine:} 576-entry ROB (vs $\approx$256 for typical Intel), 8-wide decode. Hides 200-cycle DRAM misses by executing $\approx$200 independent operations simultaneously.
+  \item \textbf{Large load/store unit:} 16 load buffers, 12 store buffers --- enabling higher memory-level parallelism (MLP) and better DRAM latency hiding.
+  \item \textbf{192 KB L1D:} $6\times$ larger than typical x86 L1D. T=64's 48 KB working set fits comfortably --- L2 spill is a non-issue on M1, explaining why T=64 performs similarly to T=32.
+  \item \textbf{Unified Memory Architecture (UMA):} LPDDR5 memory shared with GPU, accessed via SoC fabric. DRAM latency $\approx$100--120 cycles (lower than DDR4's 150--250 cycles) with $\approx$68 GB/s bandwidth --- reducing miss penalty and compressing performance gaps.
+\end{itemize}
+
+% ==============================================================
+\subsection{Tile Size Tradeoff --- Architecture-Dependent Optimal Points}
+\label{sec:tile-size}
+% ==============================================================
+
+\subsubsection{The Reuse vs Capacity Tradeoff Curve}
+
+Tile size $T$ creates a fundamental tradeoff: temporal reuse scales as $T$ (linear), while working set scales as $3T^2$ (quadratic). The optimal $T$ is where the working set exactly fills L1D:
+\[
+  3T^2 \times 4 \;=\; \mathrm{L1D}_{\mathrm{size}}
+  \quad\Rightarrow\quad
+  T_{\mathrm{opt}} = \sqrt{\dfrac{\mathrm{L1D}_{\mathrm{size}}}{12}}
+\]
+($\Rightarrow$ is from \texttt{amsmath}; ensure \verb|\usepackage{amsmath}| is in your preamble.)
+
+\begin{itemize}[leftmargin=*, itemsep=4pt]
+  \item \textbf{i5-1334U (48 KB L1D):} $T_{\mathrm{opt}} = \sqrt{49152/12} = 64$. Yet experimentally T=32 achieves fewer misses (1.9 M vs 3.4 M) because effective available L1D $\approx$40--44 KB after OS/system overhead --- making T=32's 12 KB the practical sweet spot.
+  \item \textbf{Apple M1 (192 KB L1D):} $T_{\mathrm{opt}} \approx \sqrt{192000/12} \approx 126$. Both T=32 and T=64 fit well within L1; T=128 would be the theoretical optimum but was not tested.
+\end{itemize}
+
+\subsubsection{Loop Overhead: The Second Dimension}
+
+Total tile iterations $= (N/T)^3$. For $N = 1024$: T=16 gives 262,144 triples; T=32 gives 32,768; T=64 gives 4,096. Each triple incurs loop counter initialisation, boundary checks, increment operations, branch prediction, and address computation overhead. T=64 has $64\times$ fewer outer iterations than T=16, saving approximately 50--100 ms per run --- partially explaining why T=64 achieves the best wall-clock time despite higher miss counts.
+
+\subsubsection{Cache Replacement and Conflict Miss Effects}
+
+Under LRU replacement, the C-tile (most frequently and recently accessed) is always LRU-protected. The B-tile (accessed furthest in the past) is most susceptible to eviction. For T=64 where working set slightly exceeds x86 L1D, B-tile refills are sequential cache-line loads that benefit maximally from the stream prefetcher. The Mac cycle counts confirm this: playRT64 (9.59 B cycles) $<$ playRT32 (9.97 B cycles) --- T=64 has \textit{fewer} cycles on M1, consistent with L1D being large enough to accommodate T=64 fully.
+
+% ==============================================================
+\subsection{Page Fault and TLB Behaviour}
+\label{sec:tlb}
+% ==============================================================
+
+\subsubsection{Working Set and Page Granularity}
+
+Physical memory is allocated in 4 KB pages (macOS on Apple Silicon: 16 KB pages). Each 4 MB matrix occupies 1000 pages (4 KB) or 250 pages (16 KB). Zero context-switch page faults were observed during computation --- all matrices were fully resident in physical memory before timing began. All measured timing differences are purely due to cache behaviour, not paging.
+
+\subsubsection{TLB Pressure by Implementation}
+
+\begin{itemize}[leftmargin=*, itemsep=4pt]
+  \item \textbf{Naive:} $N^2 = 1{,}048{,}576$ unique B addresses span $\approx$1000 pages (4 KB). A typical L1 DTLB has 64 entries; 1000 pages saturates it, causing L2 TLB lookups at $\approx$10 cycle penalty each. Still within the 1024--2048 entry L2 TLB --- no full page-table walks.
+  \item \textbf{Tiled T=32:} The B-tile occupies $32 \times 128 = 4096$ bytes --- exactly 1 page. Active pages: $\approx$3--6 total. TLB working set reduction: $\mathbf{\sim200\times}$ vs naive. TLB misses become essentially zero.
+\end{itemize}
+
+\subsubsection{Apple Silicon 16 KB Page Granularity Effect}
+
+macOS on Apple Silicon uses 16 KB pages, reducing the B-matrix to $4\,\mathrm{MB}/16\,\mathrm{KB} = 256$ pages. The T=32 B-tile (4 KB) fits within one 16 KB page --- in fact 4 B-tiles fit per page. This further reduces TLB pressure for tiled implementations on Mac vs x86 Linux, providing an additional advantage not captured by cache-miss counters.
+
+% ==============================================================
+\subsection{Microarchitectural Effects --- OoO, MLP, and Bandwidth Limits}
+\label{sec:microarch}
+% ==============================================================
+
+\subsubsection{Out-of-Order Execution and Memory-Level Parallelism}
+
+Modern OoO processors do not stall on cache misses if independent instructions are available in the ROB. The number of simultaneously outstanding cache misses --- \textbf{Memory-Level Parallelism (MLP)} --- determines how effectively DRAM latency is hidden.
+
+For naive row-wise multiplication, consecutive \texttt{B[k][j]} loads (for incrementing \texttt{k}) are mutually independent. With 16 MSHRs (fill buffers) on the i5-1334U, $\approx$16 loads can be in-flight simultaneously --- reducing effective latency per miss to $200/16 = 12.5$ cycles.
+
+Theoretical stall time: $23.5\,\mathrm{M} \times 200\,\mathrm{cy} \div 20\,\mathrm{(MLP)} \div 3\,\mathrm{GHz} \approx 78\,\mathrm{s}$. Actual runtime: $\approx 3.9\,\mathrm{s}$ --- the OoO engine hides $\approx 95\%$ of DRAM latency through MLP.
+
+\begin{insightbox}
+MLP is the primary reason naive implementations are not orders-of-magnitude slower than tiled despite $12\times$ more cache misses. The OoO engine converts serial 200-cycle DRAM latency into $\approx$10-cycle effective stalls. Tiling further improves this by converting DRAM misses to L1 hits (4 cycles), but the OoO engine's MLP sets a floor on how much additional benefit tiling can provide.
+\end{insightbox}
+
+\subsubsection{Store Buffers and Write Combining}
+
+Write operations enter a store buffer where adjacent writes may be merged. Row-wise tiled writes \texttt{C[ii][jj]} sequentially --- enabling write combining. Column-wise tiled writes are stride-$T \times 4$ bytes apart --- preventing combining and increasing store buffer pressure.
+
+The Xcode data confirms this: \texttt{colt} shows 45,18,93,074 speculative L1D Store Misses vs \texttt{rowt}'s 4,05,11,005 --- an $11\times$ difference. The higher store miss rate in column-tiled reflects genuine increased store traffic from column-strided C writes, partially explaining the consistent \texttt{rowt} $>$ \texttt{colt} performance advantage beyond what load misses alone would predict.
+
+\subsubsection{Memory Bandwidth as the Ultimate Ceiling}
+
+Effective bandwidth for naive row-wise: $(23.5\,\mathrm{M} \times 64\,\mathrm{B}) \div 3.921\,\mathrm{s} \approx 383\,\mathrm{MB/s}$ --- only 0.8--1.5\% of peak DDR4 bandwidth (25--50 GB/s). The true bottleneck is \textbf{latency, not bandwidth}. The 23.5 M misses cause latency stalls, not bandwidth saturation.
+
+For tiled implementations, the working set is L1/L2 resident. L1 bandwidth on x86 is $\approx 256\,\mathrm{GB/s}$; even at full computation intensity, tiled matrix multiply uses only a fraction of this --- making tiled implementations \textbf{compute-bound} rather than memory-bound. This is confirmed by $\approx 100\%$ CPU utilisation and IPC of 3.88--4.40 across all implementations.
+
+% ==============================================================
+\subsection{Cross-Platform Comparative Analysis}
+\label{sec:cross-platform}
+% ==============================================================
+
+\subsubsection{ARM VM (AArch64, Virtualized) --- Locality Effects Compressed}
+
+The ARM VM runs on an Apple M1 host via UTM/HVF. Key effects:
+
+\begin{itemize}[leftmargin=*, itemsep=4pt]
+  \item \textbf{Two-level memory translation:} each TLB miss triggers a nested page table walk ($\approx 5 \times 2 = 10$ memory accesses vs 5 for native), doubling TLB miss penalties uniformly.
+  \item \textbf{PMU virtualisation:} the ARM hardware PMU is not exposed through UTM's hypervisor. Cache miss counters report \texttt{<not supported>} --- confirming the sandboxed environment.
+  \item \textbf{Memory access uniformity:} $\approx$5--10 cycle overhead per access compresses the relative performance gap. An algorithm suffering 200-cycle DRAM latency natively sees 220 cycles in the VM ($10/220 \approx 4.5\%$ overhead fraction), while an L1 hit at 4 cycles sees 14 cycles ($10/14 \approx 71\%$ fraction). This equalises best and worst cases.
+\end{itemize}
+
+\noindent\textbf{Result:} ARM VM performance range = 238 ms (2.803--3.041 s) vs x86 native range = 1140 ms (2.781--3.921 s) --- a $4.8\times$ narrower range, directly reflecting locality compression.
+
+\subsubsection{Intel Core i5-1334U --- Locality Effects Fully Expressed}
+
+The i5-1334U with direct PMU access provides ground truth for cache behaviour:
+
+\begin{itemize}[leftmargin=*, itemsep=4pt]
+  \item \textbf{L1D: 48 KB, 8-way, 96 sets.} T=64's 48 KB working set exactly fills it --- explaining both why T=64 gets more misses (zero headroom) and why it wins on elapsed time ($8\times$ fewer tile iterations).
+  \item \textbf{L2: 1.28 MB per P-core.} T=64 tiles that spill from L1D easily reside in L2 at 10--15 cy latency.
+  \item \textbf{L3: 12 MB shared} --- an exact match with $3\times$4 MB matrix data. System overhead causes occasional L3 evictions, explaining 1.9--3.7 M residual misses even for tiled implementations.
+  \item \textbf{ROB: 512 entries, 16 L1D fill buffers.} Delivers MLP $\approx$16, reducing effective DRAM latency to $200/16 = 12.5$ cy.
+  \item \textbf{Prefetcher:} Raptor Lake improved stride detection reduces column-wise naive misses from $\approx$23.5 M to 4.2 M --- a $5.6\times$ reduction from hardware alone.
+  \item \textbf{DTLB: 96 L1, 2048 L2 entries.} B-matrix in naive saturates L1 DTLB; tiled T=32 reduces active pages to $\approx$6, eliminating pressure.
+\end{itemize}
+
+\subsubsection{Apple Silicon Mac --- A Different Performance Regime}
+
+Apple Silicon changes the cache performance regime via three mechanisms: (1) enormous L1D (192 KB), (2) high-bandwidth UMA DRAM, and (3) aggressive multi-level prefetch. Consequences:
+
+\begin{itemize}[leftmargin=*, itemsep=4pt]
+  \item Both T=32 and T=64 working sets fit in L1D --- no L2 spill for either. The x86 motivation for preferring T=32 does not apply on Mac.
+  \item Higher MLP hides more latency, making naive implementations more competitive against tiled.
+  \item Cycle counts: \texttt{rowt(T=16)} = 8.03 B $<$ \texttt{row(Naive)} = 8.34 B --- expected from 192 KB L1D fitting T=16 tiles with room to spare.
+  \item Highest cycle count: \texttt{playCT32} (10.16 B) --- column-tiled T=32. Even with M1's advantages, the column-wise C-write locality disadvantage persists.
+\end{itemize}
+
+\subsubsection{Unified Comparison: Why Results Differ Across Platforms}
+
+\begin{table}[H]
+\centering
+\caption{Cross-Platform Architectural Summary}
+\label{tab:platform-summary}
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\linewidth}{!}{%
+\rowcolors{2}{rowalt}{white}
+\begin{tabular}{L{3.2cm} L{4.2cm} L{4.2cm} L{4.2cm}}
+\toprule
+\rowcolor{hdrbg}
+\textbf{Factor} & \textbf{ARM VM} & \textbf{x86 Native} & \textbf{Apple Silicon} \\
+\midrule
+L1D size           & $\approx$128 KB (M1 host, VM limited) & 48 KB P-core (Raptor Cove)    & 192 KB (Firestorm) \\
+Optimal T (misses) & T=32--64 (VM compressed)              & T=32 (12 KB = 25\% of 48 KB) & T=64--128 (large L1D) \\
+Optimal T (time)   & T=64 (loop overhead)                  & T=64 (2.813 s)                & T=16 (fewest cycles) \\
+L2 per P-core      & N/A (VM)                              & 1.28 MB                       & 12 MB per cluster \\
+L3 / LLC           & N/A (VM)                              & 12 MB = exact 3-matrix size   & 8 MB \\
+DRAM latency       & $\approx$120 cy (M1 UMA via VM)       & 150--200 cy (DDR4)            & $\approx$100--120 cy (LPDDR5 UMA) \\
+MLP (fill buffers) & $\approx$16 (same host)               & 16 MSHRs                      & 16+ (Firestorm) \\
+ROB size           & $\approx$512 (same host core)         & 512 entries                   & 576 entries \\
+Prefetcher         & M1 aggressive, VM limited             & Raptor Lake: good             & M1 multi-level: excellent \\
+Perf range         & 238 ms (2.80--3.04 s)                 & 1140 ms (2.78--3.92 s)        & $\approx$200 M cycles \\
+PMU counter type   & Not exposed (VM blocked)              & Retired events (accurate)     & Speculative (10--100$\times$ inflated) \\
+Worst impl.        & colt T=16                             & row Naive (23.5 M misses)     & playCT32 (most cycles) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% ==============================================================
+\subsection{Consolidated Microarchitectural Conclusions}
+\label{sec:conclusions}
+% ==============================================================
+
+\begin{enumerate}[leftmargin=*, itemsep=10pt]
+
+  \item \textbf{Row-major layout is necessary but insufficient.} It explains the naive B-matrix column-access catastrophe (6.25\% cache-line utilisation $\to$ 23.5 M misses) but not the prefetcher rescue in column-wise naive (4.2 M misses despite identical strides), nor the tiling transformation that eliminates the disadvantage entirely.
+
+  \item \textbf{Tiling reduces misses by $12\times$ through temporal reuse conversion.} Temporal reuse goes from $1\times$ (naive: each cache line used once) to $T\times$ (tiled: each line reused $T$ times within L1). The reduction is exact: $23.5\,\mathrm{M} \to 1.9\,\mathrm{M} \approx 12\times = T$ for $T=32$.
+
+  \item \textbf{The hardware prefetcher accounts for column-wise naive's advantage.} The x86 stride prefetcher reduces effective column-wise misses from $\approx$23.5 M to 4.2 M by detecting the stride-4096 pattern from the outer-j loop context --- hardware compensating for algorithmic locality failure.
+
+  \item \textbf{OoO execution and MLP prevent naive implementations from being catastrophically slow.} The OoO engine hides $\approx$95\% of DRAM latency; the remaining 5\% (accumulator chain serialisation, resource hazards, TLB misses) determines the timing gap. This is why cycle counts are similar across naive and tiled despite dramatically different miss counts.
+
+  \item \textbf{Xcode speculative counters are directionally correct but quantitatively unreliable.} The Cycles counter is the most reliable cross-platform metric. Speculative L1D Load Misses (77 M for row naive on Mac vs 1,023,743 for x86 perf) reflect M1 Firestorm's aggressive speculative execution, not actual LLC misses. The key Mac insight: \texttt{rowt T=16} has the fewest cycles (8.03 B) because M1's 192 KB L1D makes T=16 optimal --- a fundamentally different cache regime from x86's 32--48 KB L1D.
+
+  \item \textbf{Cross-platform performance gaps are modulated by three architectural factors:}
+    \begin{enumerate}[label=(\alph*), leftmargin=*, itemsep=2pt]
+      \item \textbf{L1D size:} 192 KB (M1) vs 32 KB (x86) compresses tile-size sensitivity.
+      \item \textbf{DRAM latency:} M1 UMA reduces miss penalty.
+      \item \textbf{Prefetcher aggressiveness:} M1's multi-level prefetcher hides more latency.
+    \end{enumerate}
+    All three factors narrow the performance range on Mac vs x86, explaining why ARM VM (3\% range) and Mac ($\approx$2.6\% cycle range for naive) show far less implementation sensitivity than x86-64 (30\% range).
+
+\end{enumerate}

@@ -1,0 +1,68 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Aim}{3}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Tools and Installation Steps}{4}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Hardware and Software Environment}{4}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Installing \texttt  {perf}}{4}{subsection.2.2}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}{\ignorespaces Installing \texttt  {perf} on Ubuntu/Debian}}{4}{lstlisting.1}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2}{\ignorespaces Verifying \texttt  {perf} installation}}{4}{lstlisting.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Configuring \texttt  {perf} Privileges}{4}{subsection.2.3}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {3}{\ignorespaces Allowing unprivileged \texttt  {perf} access}}{4}{lstlisting.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Exploring \texttt  {perf} Commands with \texttt  {perf --help}}{4}{subsection.2.4}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4}{\ignorespaces Listing all \texttt  {perf} commands}}{5}{lstlisting.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \texttt  {perf --help} output showing all available subcommands on the test system.}}{5}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:perf_help}{{1}{5}{\texttt {perf --help} output showing all available subcommands on the test system}{figure.caption.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Listing All Supported Events}{5}{subsection.2.5}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5}{\ignorespaces Listing all perf events}}{5}{lstlisting.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \texttt  {perf list} output showing software, tool, and raw hardware events.}}{6}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:perf_list}{{2}{6}{\texttt {perf list} output showing software, tool, and raw hardware events}{figure.caption.2}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6}{\ignorespaces Filtering only software events}}{6}{lstlisting.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces \texttt  {perf list | grep "Software event"} }}{6}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:software_events}{{3}{6}{\texttt {perf list | grep "Software event"}}{figure.caption.3}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7}{\ignorespaces Saving perf event list to file}}{6}{lstlisting.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Programs Used for Testing}{7}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Row-wise Naive Multiplication (\texttt  {row.c})}{7}{subsection.3.1}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8}{\ignorespaces Row-wise Naive Matrix Multiplication -- \texttt  {row.c}}}{7}{lstlisting.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Column-wise Naive Multiplication (\texttt  {col.c})}{8}{subsection.3.2}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {9}{\ignorespaces Column-wise Naive Matrix Multiplication -- \texttt  {col.c}}}{8}{lstlisting.9}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {10}{\ignorespaces Compiling both programs}}{8}{lstlisting.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}\texttt  {perf} Tool: Overview}{9}{section.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Key \texttt  {perf} subcommands (as shown in \texttt  {perf --help})}}{9}{table.caption.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Event Classification}{10}{section.5}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {11}{\ignorespaces Actual output of \texttt  {perf list} on the test system}}{10}{lstlisting.11}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Classification of events reported by \texttt  {perf list} on the test system}}{10}{table.caption.5}\protected@file@percent }
+\newlabel{tab:classification}{{2}{10}{Classification of events reported by \texttt {perf list} on the test system}{table.caption.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Software Events: Explanation (Division I)}{11}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}alignment-faults}{12}{subsection.6.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces \texttt  {perf stat -e alignment-faults} for \texttt  {./row} and \texttt  {./col}. Zero faults confirm all memory accesses satisfy ARM64 alignment constraints.}}{12}{figure.caption.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}bpf-output}{13}{subsection.6.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces \texttt  {perf stat -e bpf-output} for \texttt  {./row} and \texttt  {./col}. Zero counts confirm no BPF kernel programs are communicating through the perf ring buffer during execution.}}{13}{figure.caption.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}cgroup-switches}{14}{subsection.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces \texttt  {perf stat -e cgroup-switches} for \texttt  {./row} (16) and \texttt  {./col} (13). Low non-zero counts are due to the VM's background services, not the matrix code.}}{14}{figure.caption.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}context-switches (alias: cs)}{15}{subsection.6.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces \texttt  {perf stat -e context-switches} for \texttt  {./row} (11) and \texttt  {./col} (15). Near-zero counts confirm both programs rarely yield the CPU during execution.}}{15}{figure.caption.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}cpu-clock}{16}{subsection.6.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces \texttt  {perf stat -e cpu-clock} for \texttt  {./row} (3505.30 msec) and \texttt  {./col} (3509.48 msec). Near-perfect CPU utilisation confirms fully compute-bound behaviour with negligible idle time.}}{16}{figure.caption.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}cpu-migrations (alias: migrations)}{17}{subsection.6.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces \texttt  {perf stat -e cpu-migrations} for \texttt  {./row} and \texttt  {./col}. Zero migrations confirm maximum cache affinity was maintained throughout execution.}}{17}{figure.caption.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.7}dummy}{18}{subsection.6.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces \texttt  {perf stat -e dummy} for \texttt  {./row} and \texttt  {./col}. Zero counts are expected -- the dummy event intentionally measures nothing and serves only as a perf infrastructure placeholder.}}{18}{figure.caption.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.8}emulation-faults}{19}{subsection.6.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces \texttt  {perf stat -e emulation-faults} for \texttt  {./row} and \texttt  {./col}. Zero faults confirm \texttt  {gcc -O0} produced only native ARMv8-A instructions.}}{19}{figure.caption.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.9}major-faults}{20}{subsection.6.9}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces \texttt  {perf stat -e major-faults} for \texttt  {./row} and \texttt  {./col}. Zero major faults confirm the entire working set remained in RAM with no swap I/O at any point during execution.}}{20}{figure.caption.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.10}minor-faults}{21}{subsection.6.10}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces \texttt  {perf stat -e minor-faults} for \texttt  {./row} and \texttt  {./col}. 3,135 minor faults occur at startup during \texttt  {malloc} heap allocation -- zero faults occur during the multiplication computation itself.}}{21}{figure.caption.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.11}page-faults (alias: faults)}{22}{subsection.6.11}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces \texttt  {perf stat -e page-faults} for \texttt  {./row} (3,135) and \texttt  {./col} (3,136). Counts equal minor-fault totals, confirming all faults were soft RAM-resident faults with zero disk I/O.}}{22}{figure.caption.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.12}task-clock}{23}{subsection.6.12}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces \texttt  {perf stat -e task-clock} for \texttt  {./row} (3550.59 msec) and \texttt  {./col} (3535.59 msec). 1.000 CPUs utilized confirms both programs ran continuously on-CPU with no blocking or sleeping.}}{23}{figure.caption.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Summary Table of Software Events}{24}{section.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Software Events reported by \texttt  {perf list} on the test system}}{24}{table.caption.18}\protected@file@percent }
+\newlabel{tab:swevents}{{3}{24}{Software Events reported by \texttt {perf list} on the test system}{table.caption.18}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Final Conclusion}{25}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{26}{section.8}\protected@file@percent }
+\gdef \@abspage@last{26}

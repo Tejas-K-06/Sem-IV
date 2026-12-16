@@ -1,0 +1,157 @@
+\relax 
+\providecommand\zref@newlabel[2]{}
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Aim}{5}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Tools and Installation Steps}{6}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Hardware and Software Environment}{6}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Installing \texttt  {perf}}{6}{subsection.2.2}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}{\ignorespaces Installing \texttt  {perf} on Ubuntu/Debian}}{6}{lstlisting.1}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2}{\ignorespaces Verifying \texttt  {perf} installation}}{6}{lstlisting.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Fixing \texttt  {perf\_event\_paranoid} Permission}{6}{subsection.2.3}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {3}{\ignorespaces Enabling perf access}}{6}{lstlisting.3}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4}{\ignorespaces Making perf access permanent}}{6}{lstlisting.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Compiling the Programs}{6}{subsection.2.4}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5}{\ignorespaces Compiling all implementations}}{7}{lstlisting.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Running \texttt  {perf stat}}{7}{subsection.2.5}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6}{\ignorespaces Collecting cpu-clock stats}}{7}{lstlisting.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Running \texttt  {perf record} and \texttt  {perf report}}{7}{subsection.2.6}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7}{\ignorespaces Profiling with cpu-clock and faults events}}{7}{lstlisting.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Programs}{8}{section.3}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8}{\ignorespaces Shared helper functions (used by all implementations)}}{8}{lstlisting.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Naive Implementations}{9}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.1}Row-wise Naive (\texttt  {row.c})}{9}{subsubsection.3.1.1}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {9}{\ignorespaces Row-wise Naive -- \texttt  {row.c}}}{9}{lstlisting.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.2}Column-wise Naive (\texttt  {col.c})}{9}{subsubsection.3.1.2}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {10}{\ignorespaces Column-wise Naive -- \texttt  {col.c}}}{10}{lstlisting.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Tiled Implementations}{10}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.1}Row-wise Tiled, TILE\_SIZE = 16 (\texttt  {rowt.c})}{10}{subsubsection.3.2.1}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {11}{\ignorespaces Row-wise Tiled, TILE\_SIZE=16 -- \texttt  {rowt.c}}}{11}{lstlisting.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.2}Column-wise Tiled, TILE\_SIZE = 16 (\texttt  {colt.c})}{11}{subsubsection.3.2.2}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {12}{\ignorespaces Column-wise Tiled, TILE\_SIZE=16 -- \texttt  {colt.c}}}{11}{lstlisting.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.3}Row-wise Tiled, TILE\_SIZE = 32 (\texttt  {playRT32.c})}{12}{subsubsection.3.2.3}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {13}{\ignorespaces Row-wise Tiled, TILE\_SIZE=32 -- \texttt  {playRT32.c}}}{12}{lstlisting.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.4}Column-wise Tiled, TILE\_SIZE = 32 (\texttt  {playCT32.c})}{13}{subsubsection.3.2.4}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {14}{\ignorespaces Column-wise Tiled, TILE\_SIZE=32 -- \texttt  {playCT32.c}}}{13}{lstlisting.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.5}Row-wise Tiled, TILE\_SIZE = 64 (\texttt  {playRT64.c})}{13}{subsubsection.3.2.5}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {15}{\ignorespaces Row-wise Tiled, TILE\_SIZE=64 -- \texttt  {playRT64.c}}}{14}{lstlisting.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.6}Column-wise Tiled, TILE\_SIZE = 64 (\texttt  {playCT64.c})}{14}{subsubsection.3.2.6}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {16}{\ignorespaces Column-wise Tiled, TILE\_SIZE=64 -- \texttt  {playCT64.c}}}{14}{lstlisting.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Machine A -- AArch64 UTM VM on MacBook Air M1}{16}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Compilation Screenshot}{16}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Row-wise Naive -- \texttt  {perf report}}{17}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Column-wise Naive -- \texttt  {perf report}}{18}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Row-wise Tiled (TILE\_SIZE = 16) -- \texttt  {perf report}}{19}{subsection.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Column-wise Tiled (TILE\_SIZE = 16) -- \texttt  {perf report}}{20}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}CPU-Clock \texttt  {perf stat} Results}{21}{subsection.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Row-wise Tiled (TILE\_SIZE = 32) -- \texttt  {perf report}}{22}{subsection.4.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8}Column-wise Tiled (TILE\_SIZE = 32) -- \texttt  {perf report}}{23}{subsection.4.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.9}Row-wise Tiled (TILE\_SIZE = 64) -- \texttt  {perf report}}{24}{subsection.4.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.10}Column-wise Tiled (TILE\_SIZE = 64) -- \texttt  {perf report}}{25}{subsection.4.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.11}Cache-Misses \texttt  {perf stat} Results (Not Supported)}{26}{subsection.4.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.12}Machine A -- Summary and Tile-Size Comparison Tables}{27}{subsection.4.12}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:machineA_full}{{1}{27}{Machine A (AArch64 UTM VM) -- Complete Performance Summary}{table.caption.21}{}}
+\newlabel{tab:machineA_tiles}{{2}{27}{Machine A -- Effect of Tile Size on Elapsed Time (seconds)}{table.caption.22}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Machine A2 -- Apple Silicon M1 (macOS, Xcode Instruments)}{28}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Compilation Screenshot}{28}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Row-wise Naive -- Xcode Instruments}{29}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Column-wise Naive -- Xcode Instruments}{30}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Row-wise Tiled (TILE\_SIZE = 16) -- Xcode Instruments}{31}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Column-wise Tiled (TILE\_SIZE = 16) -- Xcode Instruments}{32}{subsection.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6}Tiled (TILE\_SIZE = 32) -- Xcode Instruments}{33}{subsection.5.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7}Tiled (TILE\_SIZE = 64) -- Xcode Instruments}{35}{subsection.5.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.8}Page-In Measurements (\texttt  {vm\_stat})}{37}{subsection.5.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.9}Machine A2 -- Summary and Tile-Size Comparison Tables}{39}{subsection.5.9}\protected@file@percent }
+\newlabel{tab:machineA2_full}{{3}{39}{Machine A2 (Apple Silicon M1, macOS) -- Complete Performance Summary}{table.caption.44}{}}
+\newlabel{tab:machineA2_tiles_time}{{4}{39}{Machine A2 -- Effect of Tile Size on Elapsed Time (seconds)}{table.caption.45}{}}
+\newlabel{tab:machineA2_tiles_l1d}{{5}{39}{Machine A2 -- Effect of Tile Size on L1D Load Misses}{table.caption.46}{}}
+\newlabel{tab:machineA2_tiles_pageins}{{6}{40}{Machine A2 -- Effect of Tile Size on Page-ins (macOS \texttt {vm\_stat} deltas)}{table.caption.47}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Machine B -- x86-64 Native Linux Laptop}{41}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Compilation Screenshot}{41}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}CPU-Clock \texttt  {perf stat} Results}{42}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Cache-Misses \texttt  {perf stat} Results (Hardware PMU)}{44}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Row-wise Naive -- \texttt  {perf report}}{46}{subsection.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Column-wise Naive -- \texttt  {perf report}}{47}{subsection.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}Row-wise Tiled (TILE\_SIZE = 16) -- \texttt  {perf report}}{48}{subsection.6.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.7}Column-wise Tiled (TILE\_SIZE = 16) -- \texttt  {perf report}}{49}{subsection.6.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.8}Row-wise Tiled (TILE\_SIZE = 32) -- \texttt  {perf report}}{50}{subsection.6.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.9}Column-wise Tiled (TILE\_SIZE = 32) -- \texttt  {perf report}}{51}{subsection.6.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.10}Row-wise Tiled (TILE\_SIZE = 64) -- \texttt  {perf report}}{52}{subsection.6.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.11}Column-wise Tiled (TILE\_SIZE = 64) -- \texttt  {perf report}}{53}{subsection.6.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.12}Machine B -- Summary and Tile-Size Comparison Tables}{54}{subsection.6.12}\protected@file@percent }
+\newlabel{tab:machineB_full}{{7}{54}{Machine B (x86-64 Laptop) -- Complete Performance Summary}{table.caption.73}{}}
+\newlabel{tab:machineB_tiles_time}{{8}{54}{Machine B -- Effect of Tile Size on Elapsed Time (seconds)}{table.caption.74}{}}
+\newlabel{tab:machineB_tiles_cache}{{9}{54}{Machine B -- Effect of Tile Size on Hardware Cache-Misses (cpu\_core counter)}{table.caption.75}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Deep Inference Analysis}{56}{section.7}\protected@file@percent }
+\newlabel{tab:xcode-raw}{{10}{56}{Xcode Instruments --- Speculative Hardware Counters (Apple M1)}{table.caption.76}{}}
+\newlabel{tab:cross-platform}{{11}{56}{Cross-Platform Performance and Cache Miss Comparison}{table.caption.77}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Row-Major Memory Layout --- Why C's Storage Format Dictates Performance}{57}{subsection.7.1}\protected@file@percent }
+\newlabel{sec:row-major}{{7.1}{57}{Row-Major Memory Layout --- Why C's Storage Format Dictates Performance}{subsection.7.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.1.1}The Fundamental Constraint}{57}{subsubsection.7.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.1.2}How Row-Major Affects Each Matrix in \texttt  {C[i][j] += A[i][k] * B[k][j]}}{57}{subsubsection.7.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.1.3}Does Row-Major Explain All Results?}{57}{subsubsection.7.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.1.4}Row-wise vs Column-wise Tiling: The Residual Effect}{57}{subsubsection.7.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Spatial and Temporal Locality --- Deep Analysis}{58}{subsection.7.2}\protected@file@percent }
+\newlabel{sec:locality}{{7.2}{58}{Spatial and Temporal Locality --- Deep Analysis}{subsection.7.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.2.1}Spatial Locality: Cache-Line Utilisation per Implementation}{58}{subsubsection.7.2.1}\protected@file@percent }
+\newlabel{tab:spatial-locality}{{12}{58}{Cache-Line Utilisation by Access Pattern}{table.caption.78}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.2.2}Temporal Locality: Reuse Distance and Cache Residency}{58}{subsubsection.7.2.2}\protected@file@percent }
+\newlabel{tab:working-set}{{13}{59}{Working Set and L1 Fit by Tile Size (x86 32 KB L1D)}{table.caption.79}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.2.3}Register Reuse vs Cache Reuse}{59}{subsubsection.7.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Cache-Line Utilisation --- Quantitative Analysis}{59}{subsection.7.3}\protected@file@percent }
+\newlabel{sec:cache-line}{{7.3}{59}{Cache-Line Utilisation --- Quantitative Analysis}{subsection.7.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.3.1}The 6.25\% Problem}{59}{subsubsection.7.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.3.2}How Tiling Achieves 100\% Utilisation}{60}{subsubsection.7.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.3.3}Why T=32 Often Achieves Minimum Misses}{60}{subsubsection.7.3.3}\protected@file@percent }
+\newlabel{tab:tile-comparison}{{14}{60}{Tile Size Comparison Across Platforms}{table.caption.80}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}Hardware Prefetching --- The Hidden Variable}{60}{subsection.7.4}\protected@file@percent }
+\newlabel{sec:prefetch}{{7.4}{60}{Hardware Prefetching --- The Hidden Variable}{subsection.7.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.4.1}How Stride Prefetchers Work}{60}{subsubsection.7.4.1}\protected@file@percent }
+\newlabel{tab:prefetch}{{15}{61}{Prefetch Outcome by Implementation and Architecture}{table.caption.81}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.4.2}Why Column-wise Naive Benefits More Than Row-wise on x86}{61}{subsubsection.7.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.4.3}Apple Silicon M1 Prefetcher Characteristics}{61}{subsubsection.7.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.4.4}When Prefetchers Fail}{61}{subsubsection.7.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}Cache Hierarchy Effects --- Latency Cliffs and Working Set Analysis}{62}{subsection.7.5}\protected@file@percent }
+\newlabel{sec:cache-hierarchy}{{7.5}{62}{Cache Hierarchy Effects --- Latency Cliffs and Working Set Analysis}{subsection.7.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.5.1}Memory Hierarchy Latency Reference}{62}{subsubsection.7.5.1}\protected@file@percent }
+\newlabel{tab:hierarchy}{{16}{62}{Memory Hierarchy: Capacity, Latency, and Experimental Implications}{table.caption.82}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.5.2}Working Set Progression and L1 Pressure on the i5-1334U}{62}{subsubsection.7.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.5.3}Eviction Pressure, Conflict Misses, and the 12 MB L3 Coincidence}{62}{subsubsection.7.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.6}Apple Silicon Xcode --- Speculative Counters vs Retired Events}{63}{subsection.7.6}\protected@file@percent }
+\newlabel{sec:speculative-counters}{{7.6}{63}{Apple Silicon Xcode --- Speculative Counters vs Retired Events}{subsection.7.6}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.6.1}The Fundamental Difference: Speculative vs Retired}{63}{subsubsection.7.6.1}\protected@file@percent }
+\newlabel{tab:spec-vs-ret}{{17}{63}{Speculative vs Retired Counter Semantics}{table.caption.83}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.6.2}Why Mac L1D Load Misses Are 10--100$\times $ Higher Than perf}{63}{subsubsection.7.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.6.3}Firestorm Core Characteristics Affecting Results}{63}{subsubsection.7.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.7}Tile Size Tradeoff --- Architecture-Dependent Optimal Points}{64}{subsection.7.7}\protected@file@percent }
+\newlabel{sec:tile-size}{{7.7}{64}{Tile Size Tradeoff --- Architecture-Dependent Optimal Points}{subsection.7.7}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.7.1}The Reuse vs Capacity Tradeoff Curve}{64}{subsubsection.7.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.7.2}Loop Overhead: The Second Dimension}{64}{subsubsection.7.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.7.3}Cache Replacement and Conflict Miss Effects}{64}{subsubsection.7.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.8}Page Fault and TLB Behaviour}{65}{subsection.7.8}\protected@file@percent }
+\newlabel{sec:tlb}{{7.8}{65}{Page Fault and TLB Behaviour}{subsection.7.8}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.8.1}Working Set and Page Granularity}{65}{subsubsection.7.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.8.2}TLB Pressure by Implementation}{65}{subsubsection.7.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.8.3}Apple Silicon 16 KB Page Granularity Effect}{65}{subsubsection.7.8.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.9}Microarchitectural Effects --- OoO, MLP, and Bandwidth Limits}{65}{subsection.7.9}\protected@file@percent }
+\newlabel{sec:microarch}{{7.9}{65}{Microarchitectural Effects --- OoO, MLP, and Bandwidth Limits}{subsection.7.9}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.9.1}Out-of-Order Execution and Memory-Level Parallelism}{65}{subsubsection.7.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.9.2}Store Buffers and Write Combining}{66}{subsubsection.7.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.9.3}Memory Bandwidth as the Ultimate Ceiling}{66}{subsubsection.7.9.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.10}Cross-Platform Comparative Analysis}{66}{subsection.7.10}\protected@file@percent }
+\newlabel{sec:cross-platform}{{7.10}{66}{Cross-Platform Comparative Analysis}{subsection.7.10}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.10.1}ARM VM (AArch64, Virtualized) --- Locality Effects Compressed}{66}{subsubsection.7.10.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.10.2}Intel Core i5-1334U --- Locality Effects Fully Expressed}{67}{subsubsection.7.10.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.10.3}Apple Silicon Mac --- A Different Performance Regime}{67}{subsubsection.7.10.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.10.4}Unified Comparison: Why Results Differ Across Platforms}{68}{subsubsection.7.10.4}\protected@file@percent }
+\newlabel{tab:platform-summary}{{18}{68}{Cross-Platform Architectural Summary}{table.caption.84}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.11}Consolidated Microarchitectural Conclusions}{68}{subsection.7.11}\protected@file@percent }
+\newlabel{sec:conclusions}{{7.11}{68}{Consolidated Microarchitectural Conclusions}{subsection.7.11}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Cross-Machine Comparison and Conclusion}{70}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Cross-Machine Elapsed Time Comparison}{70}{subsection.8.1}\protected@file@percent }
+\newlabel{tab:cross}{{19}{70}{Elapsed Time Comparison: Machine A vs.\ Machine A2 vs.\ Machine B}{table.caption.85}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Integrated Deep-Inference Summary}{70}{subsection.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Conclusion}{71}{subsection.8.3}\protected@file@percent }
+\gdef \@abspage@last{72}

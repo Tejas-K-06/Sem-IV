@@ -1,0 +1,1589 @@
+\documentclass[12pt,a4paper]{article}
+
+%---------- PACKAGES ----------
+\usepackage[a4paper, top=1in, bottom=1in, left=1in, right=1in]{geometry}
+\usepackage{graphicx}
+\usepackage[space]{grffile}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{mdframed}
+\usepackage{textcomp}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{makecell}
+\usepackage{etoolbox}
+\usepackage{tocloft}
+\usepackage{needspace}
+\captionsetup[lstlisting]{position=bottom}
+\captionsetup[figure]{list=false}
+\captionsetup[table]{list=false}
+
+%---------- HEADER / FOOTER ----------
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt}
+\rhead{\small Computer Organization -- Assignment 3}
+\lhead{\small Tejas Kadam \textbar\ MIS: 612415074}
+\cfoot{\thepage}
+
+%---------- COLOURS ----------
+\definecolor{codebg}{rgb}{0.96,0.96,0.96}
+\definecolor{codegreen}{rgb}{0,0.55,0}
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codeblue}{rgb}{0,0,0.75}
+\definecolor{codered}{rgb}{0.75,0,0}
+
+%---------- LISTINGS STYLE ----------
+\lstdefinestyle{Cstyle}{
+  language=C,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries\color{codeblue},
+  commentstyle=\itshape\color{codegreen},
+  stringstyle=\color{codered},
+  numberstyle=\tiny\color{codegray},
+  numbers=left,
+  stepnumber=1,
+  numbersep=8pt,
+  frame=single,
+  framerule=0.5pt,
+  rulecolor=\color{gray!60},
+  breaklines=true,
+  breakatwhitespace=false,
+  keepspaces=true,
+  columns=flexible,
+  showstringspaces=false,
+  captionpos=b,
+}
+
+\lstdefinestyle{Bashstyle}{
+  language=bash,
+  backgroundcolor=\color{black!88},
+  basicstyle=\ttfamily\small\color{white},
+  keywordstyle=\color{yellow},
+  commentstyle=\color{green!70},
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  stepnumber=1,
+  numbersep=8pt,
+  frame=single,
+  framerule=0pt,
+  breaklines=true,
+  keepspaces=true,
+  columns=flexible,
+  showstringspaces=false,
+  captionpos=b,
+}
+
+\lstset{
+  style=Cstyle,
+  aboveskip=3pt,
+  belowskip=3pt
+}
+\AtBeginEnvironment{lstlisting}{\Needspace{10\baselineskip}}
+
+%---------- SAFE IMAGE INCLUDE ----------
+% Using grffile package and screenshots symlink to handle spaces in filenames
+
+%---------- SECTION FORMATTING ----------
+\titleformat{\section}[block]
+  {\normalfont\Large\bfseries}{\thesection}{1em}{}
+
+\titleformat{\subsection}[block]
+  {\normalfont\large\bfseries}{\thesubsection}{1em}{}
+
+\titleformat{\subsubsection}[block]
+  {\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+\titlespacing*{\section}{0pt}{12pt}{8pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{6pt}{3pt}
+
+\pretocmd{\section}{\clearpage}{}{}
+
+%---------- TOC STYLING ----------
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+
+%---------- HYPERREF ----------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!70!black,
+  urlcolor=blue!70!black,
+  bookmarksnumbered=true,
+}
+
+%---------- SCREENSHOT PATH ----------
+\graphicspath{{screenshots/}}
+
+%==========================================================
+\begin{document}
+%==========================================================
+
+%---------- TITLE PAGE ----------
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+
+  {\LARGE\bfseries COEP Technological University\\[0.2cm]}
+  {\large (A Unitary Public University of Government of Maharashtra) \par}
+
+  \vspace{0.8cm}
+  \rule{\linewidth}{1pt}\\[0.5cm]
+
+  {\fontsize{22}{26}\selectfont\bfseries Computer Organization\par}
+  \vspace{0.3cm}
+  {\Large\bfseries Assignment No.\ 3\par}
+  \vspace{0.4cm}
+  {\large\bfseries Performance Profiling of Sample Programs\\[0.2cm]
+  Using Xcode Instruments and AMD uProf\\[0.1cm]
+  on Apple Silicon and AMD Ryzen\par}
+
+  \vspace{0.4cm}
+  \rule{\linewidth}{1pt}
+
+  \vspace{1.5cm}
+
+  \begin{tabular}{@{}r l@{}}
+    \textbf{Name}        & :\quad \textsc{Tejas Kadam}       \\[6pt]
+    \textbf{MIS Number}  & :\quad 612415074                  \\[6pt]
+    \textbf{Department}  & :\quad Computer Engineering       \\[6pt]
+    \textbf{Year}        & :\quad Second Year                \\[6pt]
+    \textbf{Div}         & :\quad Division I                 \\[6pt]
+    \textbf{Subject}     & :\quad Computer Organization      \\[6pt]
+    \textbf{Date}        & :\quad \today                     \\
+  \end{tabular}
+
+  \vfill
+  {\large COEP Technological University, Pune -- 411005\par}
+\end{titlepage}
+
+%---------- PAGE COUNTER RESET ----------
+\setcounter{page}{2}
+\onehalfspacing
+
+%---------- TABLE OF CONTENTS ----------
+\tableofcontents
+\thispagestyle{fancy}
+
+%==========================================================
+\section{Aim}
+%==========================================================
+
+The aim of this assignment is to study and analyse the performance characteristics of
+sample programs with fundamentally different memory-access, branching, and parallelisation
+behaviours, using \textbf{Xcode Instruments} on an Apple Silicon (M1) Mac and
+\textbf{AMD uProf} on an AMD Ryzen\,9 machine.
+
+\subsection*{Mac (Apple Silicon M1) --- Custom Programs}
+
+Three programs were profiled on the Mac:
+
+\begin{enumerate}
+  \item \textbf{Bubble Sort} (\texttt{bubble\_sort.c}) --- $O(N^2)$ comparison-based sort on
+        an array of 30{,}000 integers. Expected to be \emph{compute-bound} with extremely
+        high branch-misprediction rates.
+  \item \textbf{Merge Sort} (\texttt{merge\_sort.c}) --- $O(N \log N)$ divide-and-conquer sort
+        on the same 30{,}000 integers. Expected to be \emph{compute-efficient} with
+        cache-friendly sequential access patterns.
+  \item \textbf{Linked List Traversal} (\texttt{linked\_list\_traversal.c}) --- $O(N)$ traversal
+        of 500{,}000 nodes linked in \emph{random} heap order. Expected to be
+        \emph{memory-bound} due to pointer-chasing cache misses.
+\end{enumerate}
+
+\subsection*{AMD (Ryzen 9 6900HS) --- AMD uProf Sample Programs}
+
+Two bundled sample programs from the AMD uProf package were profiled:
+
+\begin{enumerate}
+  \item \textbf{Classic Matrix Multiply} (\texttt{AMDTClassicMatMul.cpp}) --- $O(N^3)$
+        ``textbook'' matrix multiplication on $500 \times 500$ matrices. Expected to be
+        \emph{compute-bound} with cache-stress characteristics from stride-based column access.
+  \item \textbf{Collatz Sequence} (\texttt{collatz-sequence-omp.c}) --- Brute-force search
+        for the longest Collatz sequence over 100 million integers, in both \emph{serial}
+        and \emph{OpenMP-parallelised} variants. Expected to be \emph{compute-bound}
+        with data-dependent branching, plus an opportunity to study \emph{thread-level
+        parallelism}.
+\end{enumerate}
+
+The profiling instruments used are:
+
+\textbf{On Mac (Apple Silicon M1):}
+\begin{itemize}
+  \item \textbf{Time Profiler} --- statistical CPU sampling to identify hotspot functions.
+  \item \textbf{CPU Counters} --- hardware performance counter sampling in three modes:
+        \begin{itemize}
+          \item \emph{CPU Bottleneck Analysis} --- classifies cycles into Useful, Instruction
+                Processing, Instruction Delivery, and Discarded bottlenecks.
+          \item \emph{L1D Miss Sampling} --- counts L1 data cache load misses, store misses,
+                and TLB misses.
+          \item \emph{Discarded Sampling} --- counts branch mispredictions (conditional,
+                other, and unpredicted memory dependencies).
+        \end{itemize}
+  \item \textbf{Terminal profiling} (\texttt{/usr/bin/time -l}) --- wall-clock time,
+        instructions retired, cycles elapsed, memory footprint, and page faults.
+\end{itemize}
+
+\textbf{On AMD (Ryzen 9 6900HS):}
+\begin{itemize}
+  \item \textbf{AMD uProf (AMDuProfCLI)} --- Time-Based Profiling (TBP) for hotspot
+        identification and function-level CPU time breakdown.
+  \item \textbf{Terminal profiling} (\texttt{/usr/bin/time -v}) --- wall-clock time,
+        user/system time, CPU utilisation, RSS, page faults, and context switches.
+\end{itemize}
+
+The study aims to:
+\begin{itemize}
+  \item Classify workloads as \textbf{compute-bound} vs.\ \textbf{memory-bound} using
+        profiling data.
+  \item Demonstrate that \textbf{algorithmic complexity} alone does not determine real-world
+        performance; cache locality and branch predictability are equally important.
+  \item Show that $O(N)$ pointer-chasing can be \emph{slower} than $O(N \log N)$ sorting
+        when cache misses dominate execution time.
+  \item Analyse the impact of \textbf{OpenMP parallelisation} on a compute-bound workload,
+        examining thread efficiency and speedup on a 16-thread AMD processor.
+  \item Draw deep inferences connecting profiling data to microarchitectural behaviour
+        on both Apple's M1 Firestorm cores and AMD's Zen\,3+ Rembrandt cores.
+  \item Compare profiling \textbf{methodologies across architectures}: Xcode Instruments
+        on Apple Silicon vs.\ AMD uProf on x86\_64.
+\end{itemize}
+
+%==========================================================
+\section{Tools and Installation Steps}
+%==========================================================
+
+\subsection{Hardware and Software Environment}
+
+All programs were compiled and executed on an \textbf{Apple MacBook Air M1} (ARM64,
+macOS 26.3.1, Xcode Instruments 26.2). The Apple Clang compiler was used with the
+\texttt{-O0} flag (no optimisations) to observe raw hardware-level behaviour.
+
+\begin{table}[H]
+  \centering
+  \caption{Machine Specification}
+  \label{tab:machine_spec}
+  \setlength{\tabcolsep}{10pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Component} & \textbf{Specification} \\
+    \midrule
+    Processor     & Apple M1 (4 Firestorm + 4 Icestorm cores) \\
+    L1D Cache     & 128 KB per Firestorm core \\
+    L1I Cache     & 192 KB per Firestorm core \\
+    L2 Cache      & 12 MB shared (Performance cluster) \\
+    RAM           & 8 GB Unified Memory (LPDDR4X) \\
+    OS            & macOS 26.3.1 \\
+    Compiler      & Apple Clang (Xcode 26.2) \\
+    Profiler      & Xcode Instruments 26.2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Compiling the Programs}
+
+Each C source file was compiled without compiler optimisations (\texttt{-O0}) and with
+debug symbols (\texttt{-g}) to allow Instruments to resolve function names:
+
+\begin{lstlisting}[style=Bashstyle, caption={Compiling all implementations}]
+clang -O0 -g -o bubble_sort    bubble_sort.c
+clang -O0 -g -o merge_sort     merge_sort.c
+clang -O0 -g -o linked_list    linked_list_traversal.c
+\end{lstlisting}
+
+\subsection{Xcode Instruments Templates Used}
+
+\subsubsection{Time Profiler}
+
+The Time Profiler instrument performs statistical sampling of the CPU at a configurable
+interval (1 ms default, high-frequency mode used here). It records which function is
+on the CPU at each sample, producing a weighted call tree that identifies hotspot
+functions.
+
+\begin{lstlisting}[style=Bashstyle, caption={Running Time Profiler via terminal}]
+xcrun xctrace record --template 'Time Profiler' \
+    --output 'Time Profiler - CO Assignment 3.trace' \
+    --launch -- ./bubble_sort
+\end{lstlisting}
+
+\subsubsection{CPU Counters}
+
+The CPU Counters instrument reads Apple M1 hardware performance monitoring counters
+(PMCs). Three sampling modes were used:
+
+\begin{itemize}
+  \item \textbf{CPU Bottleneck Analysis:} Classifies each cycle into one of four categories:
+        \emph{Useful} (productive work), \emph{Instruction Processing Bottleneck} (backend
+        stalls, typically cache misses), \emph{Instruction Delivery Bottleneck} (frontend
+        stalls, instruction cache/decode), and \emph{Discarded} (work from mispredicted
+        branches).
+
+  \item \textbf{L1D Miss Sampling:} Samples retired instructions that miss in the L1 data
+        cache or L1 data TLB. Reports L1D TLB Misses, L1D Cache Load Misses, and L1D
+        Cache Store Misses.
+
+  \item \textbf{Discarded Sampling:} Samples retired instructions that were the source of
+        incorrect speculative execution. Reports incorrectly-predicted conditional branches,
+        other branches, and unpredicted memory dependencies.
+\end{itemize}
+
+\begin{lstlisting}[style=Bashstyle, caption={Running CPU Counters via terminal}]
+xcrun xctrace record --template 'CPU Counters' \
+    --output 'CPU Counter - CO Assignment 3.trace' \
+    --launch -- ./bubble_sort
+\end{lstlisting}
+
+\subsubsection{Terminal Profiling with \texttt{/usr/bin/time -l}}
+
+The macOS \texttt{/usr/bin/time -l} command provides wall-clock time, user/system time,
+peak memory, instructions retired, cycles elapsed, page faults, and context switches
+--- equivalent to a lightweight \texttt{perf stat} on Linux:
+
+\begin{lstlisting}[style=Bashstyle, caption={Terminal profiling}]
+/usr/bin/time -l ./bubble_sort
+/usr/bin/time -l ./merge_sort
+/usr/bin/time -l ./linked_list
+\end{lstlisting}
+
+\subsection{AMD Platform: Hardware, Software, and AMD uProf}
+
+All AMD profiling was performed remotely via SSH on an AMD Ryzen~9 laptop running
+Ubuntu Linux.
+
+\begin{table}[H]
+  \centering
+  \caption{AMD Machine Specification}
+  \label{tab:amd_machine_spec}
+  \setlength{\tabcolsep}{10pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Component} & \textbf{Specification} \\
+    \midrule
+    Processor     & AMD Ryzen 9 6900HS (Zen 3+, Rembrandt) \\
+    Cores/Threads & 8 cores, 16 threads (SMT-2) \\
+    Clock         & 416\,MHz -- 4{,}937\,MHz (boost) \\
+    L1D Cache     & 32\,KB per core $\times$ 8 = 256\,KiB \\
+    L1I Cache     & 32\,KB per core $\times$ 8 = 256\,KiB \\
+    L2 Cache      & 512\,KB per core $\times$ 8 = 4\,MiB \\
+    L3 Cache      & 16\,MiB shared (1 instance) \\
+    OS            & Ubuntu 24.04.3 LTS (Kernel 6.17.0-19-generic) \\
+    Profiler      & AMD uProf 5.2.606 \\
+    Compiler      & GCC (gcc/g++) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Setting Up AMD uProf}
+
+AMD uProf was pre-installed at \texttt{/opt/AMDuProf\_5.2-606/}. The CLI tool
+path was added to the shell:
+
+\begin{lstlisting}[style=Bashstyle, caption={AMD uProf setup}]
+export PATH=$PATH:/opt/AMDuProf_5.2-606/bin
+AMDuProfCLI --version
+# AMDuProfCLI Version 5.2.606.0
+\end{lstlisting}
+
+\subsubsection{Compiling AMD Sample Programs}
+
+The bundled sample programs were copied to the home directory (to avoid
+permission issues in \texttt{/opt}) and compiled with GCC:
+
+\begin{lstlisting}[style=Bashstyle, caption={Compiling AMD sample programs}]
+# Copy examples to writable directory
+cp -r /opt/AMDuProf_5.2-606/Examples/ ~/uprof_examples/
+
+# MatMul
+cd ~/uprof_examples/AMDTClassicMatMul/
+make   # uses g++ -Wall -Wextra -g
+
+# Collatz (fix clang -> gcc in Makefile)
+cd ~/uprof_examples/CollatzSequence_C-OMP/
+sed -i 's/clang/gcc/g' Makefile
+make   # builds serial + OMP variants
+\end{lstlisting}
+
+\subsubsection{Profiling with AMDuProfCLI}
+
+Time-Based Profiling (TBP) was used to identify hotspot functions:
+
+\begin{lstlisting}[style=Bashstyle, caption={AMD uProf TBP profiling and reporting}]
+# Profile MatMul
+AMDuProfCLI collect --config tbp \
+    -o ~/uprof_results/matmul/ ./AMDTClassicMatMul-bin
+AMDuProfCLI report \
+    -i ~/uprof_results/matmul/AMDuProf-*-TBP_*/
+
+# Profile Collatz (serial)
+AMDuProfCLI collect --config tbp \
+    -o ~/uprof_results/collatz/ ./bin/collatz-seq-serial
+AMDuProfCLI report \
+    -i ~/uprof_results/collatz/AMDuProf-*-TBP_*/
+
+# Profile Collatz (OMP, 16 threads)
+AMDuProfCLI collect --config tbp \
+    -o ~/uprof_results/collatz_omp/ ./bin/collatz-seq-omp
+AMDuProfCLI report \
+    -i ~/uprof_results/collatz_omp/AMDuProf-*-TBP_*/
+\end{lstlisting}
+
+\subsubsection{Terminal Profiling with \texttt{/usr/bin/time -v}}
+
+The Linux \texttt{/usr/bin/time -v} command provides wall-clock time, user/system
+time, CPU utilisation percentage, maximum RSS, page faults, and context switches:
+
+\begin{lstlisting}[style=Bashstyle, caption={Terminal profiling on AMD}]
+/usr/bin/time -v ./AMDTClassicMatMul-bin
+/usr/bin/time -v ./bin/collatz-seq-serial
+/usr/bin/time -v ./bin/collatz-seq-omp
+\end{lstlisting}
+
+%==========================================================
+\section{Programs}
+%==========================================================
+
+The following three programs are designed to exhibit fundamentally different
+microarchitectural behaviours, making them ideal for comparative profiling.
+
+%---------- 3.1 ----------
+\subsection{Bubble Sort (\texttt{bubble\_sort.c})}
+
+Bubble sort performs $O(N^2)$ comparisons and swaps via repeated full-array passes.
+The inner-loop comparison \texttt{arr[j] > arr[j+1]} is \emph{data-dependent} and
+nearly unpredictable on random input, making this program a worst case for the
+CPU's branch predictor. Memory access is sequential (cache-friendly), so the
+bottleneck is pure instruction count and branch misprediction penalty.
+
+\begin{lstlisting}[style=Cstyle, caption={Bubble Sort -- \texttt{bubble\_sort.c}}]
+/*
+ * bubble_sort.c
+ * Sorts a large array using Bubble Sort.
+ * Poor cache behaviour due to repeated full-array passes.
+ * Good for showing high instruction count & branch mispredictions.
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define N 30000
+
+int arr[N];
+
+void initialize_array() {
+    srand(42);
+    for (int i = 0; i < N; i++)
+        arr[i] = rand() % 1000000;
+}
+
+void bubble_sort() {
+    for (int i = 0; i < N - 1; i++) {
+        for (int j = 0; j < N - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                int tmp = arr[j];
+                arr[j]     = arr[j + 1];
+                arr[j + 1] = tmp;
+            }
+        }
+    }
+}
+
+int main() {
+    initialize_array();
+
+    clock_t start = clock();
+    bubble_sort();
+    clock_t end = clock();
+
+    double elapsed = (double)(end - start) / CLOCKS_PER_SEC;
+    printf("Bubble Sort completed. N = %d\n", N);
+    printf("First element: %d, Last element: %d\n", arr[0], arr[N - 1]);
+    printf("Time elapsed: %.4f seconds\n", elapsed);
+    return 0;
+}
+\end{lstlisting}
+
+%---------- 3.2 ----------
+\subsection{Merge Sort (\texttt{merge\_sort.c})}
+
+Merge sort performs $O(N \log N)$ comparisons using divide-and-conquer recursion.
+The merge phase accesses both input halves and the output buffer \emph{sequentially},
+making it highly cache-friendly. Comparisons in the merge step are more predictable
+than bubble sort's random-data-dependent swaps, resulting in far fewer branch
+mispredictions.
+
+\begin{lstlisting}[style=Cstyle, caption={Merge Sort -- \texttt{merge\_sort.c}}]
+/*
+ * merge_sort.c
+ * Sorts the same large array using Merge Sort.
+ * Much better cache behaviour - sequential access patterns.
+ * Direct comparison with bubble_sort.c in Instruments.
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define N 30000
+
+int arr[N];
+int tmp[N];   /* temporary buffer for merging */
+
+void initialize_array() {
+    srand(42);   /* same seed as bubble_sort */
+    for (int i = 0; i < N; i++)
+        arr[i] = rand() % 1000000;
+}
+
+void merge(int left, int mid, int right) {
+    int i = left, j = mid + 1, k = left;
+    while (i <= mid && j <= right) {
+        if (arr[i] <= arr[j])
+            tmp[k++] = arr[i++];
+        else
+            tmp[k++] = arr[j++];
+    }
+    while (i <= mid)  tmp[k++] = arr[i++];
+    while (j <= right) tmp[k++] = arr[j++];
+    for (int x = left; x <= right; x++)
+        arr[x] = tmp[x];
+}
+
+void merge_sort(int left, int right) {
+    if (left >= right) return;
+    int mid = left + (right - left) / 2;
+    merge_sort(left, mid);
+    merge_sort(mid + 1, right);
+    merge(left, mid, right);
+}
+
+int main() {
+    initialize_array();
+
+    clock_t start = clock();
+    merge_sort(0, N - 1);
+    clock_t end = clock();
+
+    double elapsed = (double)(end - start) / CLOCKS_PER_SEC;
+    printf("Merge Sort completed. N = %d\n", N);
+    printf("First element: %d, Last element: %d\n", arr[0], arr[N - 1]);
+    printf("Time elapsed: %.4f seconds\n", elapsed);
+    return 0;
+}
+\end{lstlisting}
+
+%---------- 3.3 ----------
+\subsection{Linked List Traversal (\texttt{linked\_list\_traversal.c})}
+
+This program allocates 500{,}000 nodes on the heap, randomises their link order using
+a Fisher--Yates shuffle, and then traverses the list by following \texttt{next} pointers.
+Each pointer dereference loads data from an \emph{unpredictable} heap address, defeating
+the hardware prefetcher and causing maximum cache and TLB misses. This is the classic
+\emph{pointer-chasing} workload --- the canonical cache-unfriendly access pattern.
+
+\begin{lstlisting}[style=Cstyle, caption={Linked List Traversal -- \texttt{linked\_list\_traversal.c}}]
+/*
+ * linked_list_traversal.c
+ * Builds a large linked list with RANDOMISED node order,
+ * then traverses it.
+ *
+ * Why this is interesting for profiling:
+ *   - Each node access is a pointer dereference to a
+ *     random heap address
+ *   - The CPU cannot predict the next address -> maximum
+ *     cache misses
+ *   - This is called "pointer chasing" - classic
+ *     cache-unfriendly workload
+ *   - Compare its cache miss rate to merge_sort or
+ *     bubble_sort in Instruments
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define NUM_NODES 500000
+
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+
+/* Fisher-Yates shuffle to randomise node pointer order */
+void shuffle(Node **arr, int n) {
+    srand(99);
+    for (int i = n - 1; i > 0; i--) {
+        int j = rand() % (i + 1);
+        Node *tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+    }
+}
+
+int main() {
+    /* Allocate all nodes */
+    Node *pool = (Node *)malloc(NUM_NODES * sizeof(Node));
+    if (!pool) {
+        fprintf(stderr, "malloc failed\n");
+        return 1;
+    }
+
+    Node **order = (Node **)malloc(
+        NUM_NODES * sizeof(Node *));
+    if (!order) {
+        fprintf(stderr, "malloc failed\n");
+        return 1;
+    }
+
+    for (int i = 0; i < NUM_NODES; i++) {
+        pool[i].value = i;
+        order[i] = &pool[i];
+    }
+
+    /* Randomise traversal order -
+       defeats hardware prefetcher */
+    shuffle(order, NUM_NODES);
+
+    /* Link nodes in random order */
+    for (int i = 0; i < NUM_NODES - 1; i++)
+        order[i]->next = order[i + 1];
+    order[NUM_NODES - 1]->next = NULL;
+
+    Node *head = order[0];
+    free(order);
+
+    /* Traverse - this is the hot loop that
+       Instruments will highlight */
+    clock_t start = clock();
+    long long sum = 0;
+    Node *cur = head;
+    while (cur) {
+        sum += cur->value;
+        cur = cur->next;
+    }
+    clock_t end = clock();
+
+    double elapsed = (double)(end - start)
+        / CLOCKS_PER_SEC;
+    printf("Linked list traversal completed. "
+           "Nodes = %d\n", NUM_NODES);
+    printf("Sum = %lld\n", sum);
+    printf("Time elapsed: %.4f seconds\n", elapsed);
+
+    free(pool);
+    return 0;
+}
+\end{lstlisting}
+
+%---------- 3.4 ----------
+\subsection{Classic Matrix Multiply (\texttt{AMDTClassicMatMul.cpp}) --- AMD}
+
+This program is bundled with AMD uProf as a sample compute-bound workload.
+It implements ``textbook'' matrix multiplication using the classic i-j-k loop
+ordering, which is known to be cache-unfriendly due to column-wise access of the
+right-hand operand. The default run invokes the deliberately \emph{inefficient}
+variant that calls the classic multiply three times.
+
+\begin{lstlisting}[style=Cstyle, language=C++,
+    caption={Classic Matrix Multiply -- \texttt{AMDTClassicMatMul.cpp} (AMD uProf sample)}]
+// AMDTClassicMatMul.cpp : "Textbook" implementation of matrix multiply
+// Copyright (c) 2005-2018 Advanced Micro Devices, Inc.
+
+#include <cstdlib>
+#include <cstdio>
+#include <ctime>
+#include <string.h>
+#include <time.h>
+
+static const int ROWS = 500 ;
+static const int COLUMNS = 500 ;
+
+float matrix_a[ROWS][COLUMNS] ;
+float matrix_b[ROWS][COLUMNS] ;
+float matrix_r[ROWS][COLUMNS] ;
+
+void initialize_matrices()
+{
+    for (int i = 0 ; i < ROWS ; i++)
+        for (int j = 0 ; j < COLUMNS ; j++)
+        {
+            matrix_a[i][j] = (float) rand() / RAND_MAX ;
+            matrix_b[i][j] = (float) rand() / RAND_MAX ;
+            matrix_r[i][j] = 0.0 ;
+        }
+}
+
+void classic_multiply_matrices()
+{
+    for (int i = 0 ; i < ROWS ; i++)
+        for (int j = 0 ; j < COLUMNS ; j++)
+        {
+            float sum = 0.0 ;
+            for (int k = 0 ; k < COLUMNS ; k++)
+                sum = sum + matrix_a[i][k] * matrix_b[k][j] ;
+            matrix_r[i][j] = sum ;
+        }
+}
+
+void improved_multiply_matrices()
+{
+    for (int i = 0 ; i < ROWS ; i++)
+        for (int k = 0; k < COLUMNS; k++)
+            for (int j = 0 ; j < COLUMNS ; j++)
+                matrix_r[i][j] = matrix_r[i][j]
+                    + matrix_a[i][k] * matrix_b[k][j] ;
+}
+
+void inefficient_multiply_matrices()
+{
+    // Calls classic multiply 3 times
+    for (int l = 0; l < 3; l++)
+        classic_multiply_matrices();
+}
+
+int main(int argc, char* argv[])
+{
+    printf("\nMatrix multiplication sample\n");
+    printf("============================\n");
+    printf("Initializing matrices\n");
+    initialize_matrices() ;
+
+    printf("Multiplying matrices\n");
+    printf("\nInvoke inefficient implementation"
+           " of matrix multiplication\n");
+    inefficient_multiply_matrices();
+
+    double elapsed = (double)clock() / CLOCKS_PER_SEC;
+    double resolution = 1.0 / CLOCKS_PER_SEC;
+    printf("Elapsed time: %8.4f sec"
+           " (%6.4f sec resolution)\n",
+           elapsed, resolution);
+    return 0;
+}
+\end{lstlisting}
+
+%---------- 3.5 ----------
+\subsection{Collatz Sequence -- OpenMP (\texttt{collatz-sequence-omp.c}) --- AMD}
+
+This AMD uProf sample program searches for the longest Collatz sequence in the
+range $[2, 10^8)$. The serial variant runs on a single core; the OpenMP variant
+parallelises the loop across all available threads using
+\texttt{\#pragma omp parallel for}. The data-dependent branch (odd/even test)
+is approximately 50\% taken on random inputs, stressing the branch predictor.
+
+\begin{lstlisting}[style=Cstyle, caption={Collatz Sequence -- \texttt{collatz-sequence-omp.c} (AMD uProf sample)}]
+// Copyright (c) 2020, Advanced Micro Devices, Inc.
+
+#include <stdio.h>
+#include <stdint.h>
+#include <omp.h>
+
+#define MAX_NUM 100000000
+
+uint32_t collatz_sequence_count(uint64_t n)
+{
+    uint32_t count = 0;
+    while (n != 1)
+    {
+        n = (n & 1) ? (3 * n + 1) : (n / 2);
+        ++count;
+    }
+    return count;
+}
+
+int main()
+{
+    uint32_t maxCount = 0;
+    uint64_t num = 0;
+
+    #pragma omp parallel for shared(maxCount, num)
+    for (uint64_t n = 2; n < MAX_NUM; ++n)
+    {
+        uint32_t count =
+            collatz_sequence_count(n);
+        if (count > maxCount)
+        {
+            maxCount = count;
+            num = n;
+        }
+    }
+
+    printf("Max Collatz sequence count %d"
+           " found for the number %ld.\n",
+           maxCount, num);
+    return 0;
+}
+\end{lstlisting}
+
+%==========================================================
+\section{Profiling Results -- Mac (Apple Silicon M1)}
+%==========================================================
+
+\textbf{Environment:} Native macOS on Apple MacBook Air M1 (ARM64).\\
+\textbf{Profiling tools:} Xcode Instruments (Time Profiler, CPU Counters) and
+\texttt{/usr/bin/time -l}.\\
+\textbf{Compiler flags:} \texttt{clang -O0 -g}.
+
+%---------- 4.1 ----------
+\subsection{Baseline Execution}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{All 3 - Base.png}
+  \caption{Baseline terminal execution of all three programs.
+           Bubble Sort: \textbf{1.5375\,s} ($N = 30{,}000$).
+           Merge Sort: \textbf{0.0097\,s} ($N = 30{,}000$).
+           Linked List: \textbf{0.0098\,s} ($N = 500{,}000$).
+           Bubble sort is $\sim$158$\times$ slower than merge sort on the same input.}
+\end{figure}
+
+%---------- 4.2 ----------
+\subsection{Time Profiler Results}
+
+The Time Profiler performs statistical CPU sampling to identify which functions
+consume the most CPU time. Two screenshots per program: (1) the timeline overview
+showing the CPU usage bar, and (2) the call tree with self-weight percentages.
+
+\subsubsection{Bubble Sort -- Time Profiler}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Bubble Sort - Time Profiler 2.png}
+  \caption{Bubble Sort -- Time Profiler timeline.
+           Solid blue CPU bar spans the entire 1.55\,s run, confirming 100\% CPU
+           utilisation throughout. Green Thermal State block confirms sustained
+           compute load. The \texttt{bubble\_sort} process and App Lifecycle bars
+           are visible at the bottom.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Bubble Sort - Time Profiler 1.png}
+  \caption{Bubble Sort -- Time Profiler call tree.
+           Total: \textbf{1.55\,s}. \texttt{bubble\_sort()} accounts for
+           \textbf{99.8\%} Self Weight (1.55\,s). \texttt{main()} simply calls
+           \texttt{bubble\_sort}. All other symbols (system libraries) are
+           $\leq 300\,\mu$s (0.0\%). Heaviest Stack Trace on the right confirms
+           the single hotspot: \texttt{main} $\to$ \texttt{bubble\_sort}.
+           Total samples: 15{,}532 (high-frequency mode).}
+\end{figure}
+
+\subsubsection{Merge Sort -- Time Profiler}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Merge Sort - Time Profiler 2.png}
+  \caption{Merge Sort -- Time Profiler timeline.
+           The CPU bar is a \emph{tiny sliver} near the start --- the entire sort
+           completed in $\sim$9\,ms. The Thermal State block is barely visible.
+           Contrast with bubble sort's thick, sustained CPU bar.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Merge Sort - Time Profiler 1.png}
+  \caption{Merge Sort -- Time Profiler call tree.
+           Total: \textbf{9.20\,ms}. \texttt{merge()} is the heaviest symbol at
+           \textbf{4.70\,ms (51.1\%)}. \texttt{apfs\_pagein} (4.3\%) and
+           \texttt{initialize\_array} (3.3\%) are visible. Heaviest Stack Trace
+           shows the recursive structure: \texttt{merge} $\to$ \texttt{merge\_sort}
+           $\to$ \texttt{merge\_sort} $\to$ \texttt{main}, with weights
+           4.70\,ms, 1.40\,ms, 700\,$\mu$s, 700\,$\mu$s respectively.
+           Time is split across multiple functions --- no single 99\% hotspot
+           like bubble sort.}
+\end{figure}
+
+\subsubsection{Linked List Traversal -- Time Profiler}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Linked List - Time Profiler 2.png}
+  \caption{Linked List -- Time Profiler timeline.
+           Another thin sliver, similar to merge sort. Execution completed in
+           $\sim$29\,ms. Despite being $O(N)$, this is 3$\times$ \emph{slower}
+           than merge sort's $O(N \log N)$.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Linked List - Time Profiler 1.png}
+  \caption{Linked List -- Time Profiler call tree.
+           Total: \textbf{29.10\,ms}. \texttt{main()} has \textbf{21.10\,ms
+           Self Weight (72.5\%)} --- the traversal loop inside \texttt{main} is
+           the hotspot, not a named helper function. \texttt{shuffle()} accounts
+           for \textbf{4.40\,ms (15.1\%)} --- the Fisher--Yates randomisation.
+           Heaviest Stack Trace: \texttt{linked\_list} $\to$ \texttt{Main Thread}
+           $\to$ \texttt{main}. The 72.5\% Self Weight on a simple
+           \texttt{while(cur)} loop reveals the CPU was \emph{stalled waiting
+           for memory}, not doing computation.}
+\end{figure}
+
+%---------- 4.3 ----------
+\subsection{CPU Counter -- CPU Bottleneck Analysis}
+
+The CPU Bottleneck mode classifies each cycle into four categories,
+providing a high-level view of \emph{what the CPU pipeline is doing}
+during execution.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Bubble Sort - CPU Counter - CPU Bottlenecks.png}
+  \caption{Bubble Sort -- CPU Bottleneck Analysis.
+           Useful: \textbf{34.91\%}.
+           Instruction Processing Bottleneck: \textbf{0.38\%}.
+           Instruction Delivery Bottleneck: \textbf{33.67\%}.
+           Discarded Bottleneck: \textbf{31.31\%}.
+           Cycles: \textbf{4,69,82,57,457} ($\approx$4.7\,billion).
+           The stacked area chart shows sustained green (Useful), yellow
+           (Instruction Delivery), and red (Discarded) bands throughout
+           the 2.25-second execution window.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Merge Sort - CPU Counter - CPU Bottlenecks.png}
+  \caption{Merge Sort -- CPU Bottleneck Analysis.
+           Useful: \textbf{31.63\%}.
+           Instruction Processing Bottleneck: \textbf{5.32\%}.
+           Instruction Delivery Bottleneck: \textbf{39.26\%}.
+           Discarded Bottleneck: \textbf{24.35\%}.
+           Cycles: \textbf{1,34,20,324} ($\approx$134\,million).
+           The entire execution completes in $<$0.8\,s in the trace window.
+           The stacked bars appear only as a thin sliver at the far right.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Linked List - CPU Counter - CPU Bottlenecks.png}
+  \caption{Linked List -- CPU Bottleneck Analysis.
+           Useful: \textbf{18.14\%}.
+           Instruction Processing Bottleneck: \textbf{50.55\%}.
+           Instruction Delivery Bottleneck: \textbf{22.31\%}.
+           Discarded Bottleneck: \textbf{15.85\%}.
+           Cycles: \textbf{5,74,55,728} ($\approx$575\,million).
+           The \textbf{50.55\% Instruction Processing Bottleneck} is the
+           smoking gun: the CPU backend is stalled waiting for data to arrive
+           from memory --- this is the cache-miss penalty from pointer chasing.}
+\end{figure}
+
+%---------- 4.4 ----------
+\subsection{CPU Counter -- L1D Miss Sampling}
+
+L1D Miss Sampling counts retired instructions that miss in the L1 data cache
+or the L1 data TLB, providing direct evidence of cache/memory-hierarchy pressure.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Bubble Sort - CPU Counter - L1D Misses.png}
+  \caption{Bubble Sort -- L1D Miss Sampling.
+           L1D TLB Misses: \textbf{12,077}.
+           L1D Cache Store Misses: \textbf{18,15,801} ($\approx$1.8\,M).
+           L1D Cache Load Misses: \textbf{37,34,982} ($\approx$3.7\,M).
+           Cycles: \textbf{4,71,05,27,354} ($\approx$4.7\,B).
+           The timeline shows sustained red (Load Misses) and blue (Store Misses)
+           bands across the 2.3-second execution. L1DTLB Misses are shown in
+           pink at the bottom. Process ID: 1649.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Merge Sort - CPU Counter - L1D Misses.png}
+  \caption{Merge Sort -- L1D Miss Sampling.
+           L1D TLB Misses: \textbf{4,747}.
+           L1D Cache Store Misses: \textbf{12,613}.
+           L1D Cache Load Misses: \textbf{26,737}.
+           Cycles: \textbf{1,28,19,591} ($\approx$128\,million).
+           Cache miss counts are \textbf{139$\times$ fewer} than bubble sort's
+           load misses. The timeline bars are barely visible --- activity appears
+           only as tiny spikes at the far right of the 0.83-second trace window.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Linked List - CPU Counter - L1D Misses.png}
+  \caption{Linked List -- L1D Miss Sampling.
+           L1D TLB Misses: \textbf{11,18,804} ($\approx$1.1\,million).
+           L1D Cache Store Misses: \textbf{10,09,648} ($\approx$1.0\,M).
+           L1D Cache Load Misses: \textbf{14,62,654} ($\approx$1.5\,M).
+           Cycles: \textbf{5,65,88,773} ($\approx$566\,million).
+           The \textbf{TLB miss count is 236$\times$ higher than merge sort}
+           (11,18,804 vs 4,747) --- each random pointer dereference lands on a
+           different memory page, causing a TLB miss every time.}
+\end{figure}
+
+%---------- 4.5 ----------
+\subsection{CPU Counter -- Discarded Sampling (Branch Mispredictions)}
+
+Discarded Sampling counts retired instructions that were the source of incorrect
+speculative execution. This directly measures branch misprediction impact.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Bubble Sort - CPU Counter - Discarded Sampling.png}
+  \caption{Bubble Sort -- Discarded Sampling.
+           Unpredicted Memory Dependencies: \textbf{189}.
+           Incorrectly-predicted Other Branches: \textbf{1,091}.
+           Incorrectly-predicted Conditional Branches: \textbf{10,10,88,202}
+           ($\approx$\textbf{1.01 billion}).
+           Incorrectly-predicted Branches (total): \textbf{10,10,89,293}.
+           Cycles: \textbf{4,72,35,03,434} ($\approx$4.7\,B).
+           The massive sustained orange ``Br Mispreds'' and ``Cond Br Mispreds''
+           bands in the timeline confirm the CPU's branch predictor failed on
+           nearly every \texttt{if (arr[j] > arr[j+1])} comparison. App Lifecycle
+           bar (purple) shows the ``Initializing -- Process Creation'' phase
+           followed by sustained execution.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Merge Sort - CPU Counter - Discarded Sampling.png}
+  \caption{Merge Sort -- Discarded Sampling.
+           Unpredicted Memory Dependencies: \textbf{126}.
+           Incorrectly-predicted Other Branches: \textbf{1,073}.
+           Incorrectly-predicted Conditional Branches: \textbf{2,46,213}
+           ($\approx$246\,K).
+           Incorrectly-predicted Branches (total): \textbf{2,47,286}.
+           Cycles: \textbf{1,30,77,941} ($\approx$131\,million).
+           That's \textbf{409$\times$ fewer mispredictions} than bubble sort.
+           The timeline shows negligible misprediction activity.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Linked List - CPU Counter - Discarded Sampling.png}
+  \caption{Linked List -- Discarded Sampling.
+           Unpredicted Memory Dependencies: \textbf{286}.
+           Incorrectly-predicted Other Branches: \textbf{997}.
+           Incorrectly-predicted Conditional Branches: \textbf{21,457}.
+           Incorrectly-predicted Branches (total): \textbf{22,454}.
+           Cycles: \textbf{4,88,83,886} ($\approx$489\,million).
+           The linked list has \textbf{45,000$\times$ fewer mispredictions} than
+           bubble sort --- it barely branches at all (just \texttt{while(cur)}
+           which is almost always true). Note the \textbf{286 Unpredicted Memory
+           Dependencies} --- highest of all three --- confirming memory-order
+           speculation failures from random pointer chasing.}
+\end{figure}
+
+%---------- 4.6 ----------
+\subsection{Memory and Resource Profiling (\texttt{/usr/bin/time -l})}
+
+Terminal-based profiling provides wall-clock time, user/system time split, peak memory,
+instructions retired, cycles elapsed, page faults, and context switches.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Bubble Sort - Allocations.png}
+  \caption{Bubble Sort -- \texttt{/usr/bin/time -l} output.
+           real: \textbf{1.53\,s}, user: \textbf{1.51\,s}, sys: \textbf{0.01\,s}.
+           Max Resident Set Size: \textbf{1,392,640} bytes (1.3\,MB).
+           Instructions Retired: \textbf{13,527,559,245} ($\approx$13.5\,billion).
+           Cycles Elapsed: \textbf{4,757,033,024} ($\approx$4.8\,billion).
+           Page Faults: \textbf{17}. Page Reclaims: \textbf{215}.
+           Involuntary Context Switches: \textbf{23}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Merge Sort - Allocations.png}
+  \caption{Merge Sort -- \texttt{/usr/bin/time -l} output.
+           real: \textbf{0.02\,s}, user: \textbf{0.01\,s}, sys: \textbf{0.00\,s}.
+           Max Resident Set Size: \textbf{1,507,328} bytes (1.4\,MB).
+           Instructions Retired: \textbf{41,641,549} ($\approx$41.6\,million).
+           Cycles Elapsed: \textbf{17,045,288} ($\approx$17.0\,million).
+           Page Faults: \textbf{17}. Page Reclaims: \textbf{222}.
+           Involuntary Context Switches: \textbf{7}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{Linked List - Allocations.png}
+  \caption{Linked List -- \texttt{/usr/bin/time -l} output.
+           real: \textbf{0.03\,s}, user: \textbf{0.02\,s}, sys: \textbf{0.00\,s}.
+           Max Resident Set Size: \textbf{13,336,576} bytes (12.7\,MB).
+           Instructions Retired: \textbf{73,411,987} ($\approx$73.4\,million).
+           Cycles Elapsed: \textbf{40,482,079} ($\approx$40.5\,million).
+           Page Faults: \textbf{25}. Page Reclaims: \textbf{937}.
+           Involuntary Context Switches: \textbf{8}.
+           The 12.7\,MB footprint is $\sim$9$\times$ larger than both sorting
+           programs due to 500{,}000 nodes on the heap.}
+\end{figure}
+
+%---------- 4.7 ----------
+\subsection{Summary Tables}
+
+\begin{table}[H]
+  \centering
+  \caption{Time Profiler -- Comparison}
+  \label{tab:time_profiler}
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Metric} & \textbf{Bubble Sort} & \textbf{Merge Sort} & \textbf{Linked List} \\
+    \midrule
+    Total Time       & 1.55\,s  & 9.20\,ms  & 29.10\,ms \\
+    Top Function     & bubble\_sort 99.8\% & merge 51.1\% & main 72.5\% \\
+    Behaviour        & Single hotspot & Split across functions & Memory stall \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{CPU Bottleneck Analysis -- Comparison}
+  \label{tab:bottleneck}
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Metric} & \textbf{Bubble Sort} & \textbf{Merge Sort} & \textbf{Linked List} \\
+    \midrule
+    Useful                         & 34.91\% & 31.63\% & \textbf{18.14\%} \\
+    Instr.\ Processing Bottleneck  & 0.38\%  & 5.32\%  & \textbf{50.55\%} \\
+    Instr.\ Delivery Bottleneck    & 33.67\% & 39.26\% & 22.31\% \\
+    Discarded Bottleneck           & 31.31\% & 24.35\% & 15.85\% \\
+    Cycles                         & $\approx$4.7\,B & $\approx$134\,M & $\approx$575\,M \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{L1D Miss Sampling -- Comparison}
+  \label{tab:l1d}
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Metric} & \textbf{Bubble Sort} & \textbf{Merge Sort} & \textbf{Linked List} \\
+    \midrule
+    L1D TLB Misses          & 12,077      & 4,747      & \textbf{11,18,804} \\
+    L1D Cache Store Misses  & 18,15,801   & 12,613     & 10,09,648 \\
+    L1D Cache Load Misses   & 37,34,982   & 26,737     & 14,62,654 \\
+    Cycles                  & $\approx$4.7\,B & $\approx$128\,M & $\approx$566\,M \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Discarded Sampling (Branch Mispredictions) -- Comparison}
+  \label{tab:discarded}
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Metric} & \textbf{Bubble Sort} & \textbf{Merge Sort} & \textbf{Linked List} \\
+    \midrule
+    Incorr.\ Cond.\ Branches  & \textbf{10,10,88,202} & 2,46,213 & 21,457 \\
+    Incorr.\ Branches (total)  & \textbf{10,10,89,293} & 2,47,286 & 22,454 \\
+    Unpred.\ Mem.\ Deps.       & 189       & 126     & \textbf{286} \\
+    Cycles                     & $\approx$4.7\,B & $\approx$131\,M & $\approx$489\,M \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Terminal Profiling (\texttt{/usr/bin/time -l}) -- Comparison}
+  \label{tab:terminal}
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Metric} & \textbf{Bubble Sort} & \textbf{Merge Sort} & \textbf{Linked List} \\
+    \midrule
+    Execution Time (real)      & 1.53\,s        & 0.02\,s        & 0.03\,s \\
+    Instructions Retired       & 13,527,559,245 & 41,641,549     & 73,411,987 \\
+    Cycles Elapsed             & 4,757,033,024  & 17,045,288     & 40,482,079 \\
+    IPC (computed)             & 2.84           & 2.44           & 1.81 \\
+    Max Resident Memory        & 1.3\,MB        & 1.4\,MB        & 12.7\,MB \\
+    Peak Memory Footprint      & 1.0\,MB        & 1.1\,MB        & 12.4\,MB \\
+    Page Faults                & 17             & 17             & 25 \\
+    Page Reclaims              & 215            & 222            & 937 \\
+    Involuntary Ctx Switches   & 23             & 7              & 8 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%==========================================================
+\section{Deep Inference Analysis -- Mac (Apple Silicon M1)}
+%==========================================================
+\input{deep_inference_assignment3.tex}
+
+%==========================================================
+\section{Profiling Results -- AMD (Ryzen 9 6900HS)}
+%==========================================================
+
+\textbf{Environment:} Remote access via SSH to an AMD Ryzen~9 6900HS laptop
+running Ubuntu 24.04.3 LTS (x86\_64).\\
+\textbf{Profiling tools:} AMD uProf 5.2.606 (AMDuProfCLI, TBP config) and
+\texttt{/usr/bin/time -v}.\\
+\textbf{Compiler:} GCC (g++/gcc) with default Makefile flags.
+
+%---------- TBP Results ----------
+\subsection{Time-Based Profiling (TBP) Results}
+
+AMD uProf's TBP mode uses timer-based CPU sampling at 1\,ms intervals to
+identify which functions consume the most CPU time --- analogous to Xcode's
+Time Profiler.
+
+\subsubsection{MatMul -- TBP Hotspot Analysis}
+
+\begin{table}[H]
+  \centering
+  \caption{MatMul -- TBP Hottest Functions (CPU\_TIME)}
+  \label{tab:amd_matmul_tbp}
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lrl}
+    \toprule
+    \textbf{Function} & \textbf{CPU\_TIME (s)} & \textbf{Module} \\
+    \midrule
+    classic\_multiply\_matrices() & 1.9480 & AMDTClassicMatMul-bin \\
+    initialize\_matrices()        & 0.0030 & AMDTClassicMatMul-bin \\
+    \_\_random                    & 0.0020 & libc.so.6 \\
+    rand                          & 0.0010 & libc.so.6 \\
+    random\_r                     & 0.0010 & libc.so.6 \\
+    \midrule
+    \textbf{Total Process}        & \textbf{1.9580} & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Inference:} \texttt{classic\_multiply\_matrices()} consumes
+\textbf{99.5\%} of total CPU time --- a single-function hotspot identical
+in character to bubble sort on the Mac. The remaining time is spent in
+\texttt{rand()}/\texttt{random\_r()} during matrix initialisation.
+Profile duration: 2.558\,s. Single-threaded execution on 1 of 16 available threads.
+
+\subsubsection{Collatz Serial -- TBP Hotspot Analysis}
+
+\begin{table}[H]
+  \centering
+  \caption{Collatz Serial -- TBP Hottest Functions (CPU\_TIME)}
+  \label{tab:amd_collatz_serial_tbp}
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lrl}
+    \toprule
+    \textbf{Function} & \textbf{CPU\_TIME (s)} & \textbf{Module} \\
+    \midrule
+    collatz\_sequence\_count & 24.4810 & collatz-seq-serial \\
+    main                     &  0.1850 & collatz-seq-serial \\
+    \midrule
+    \textbf{Total Process}   & \textbf{24.6690} & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Inference:} The tight Collatz loop consumes \textbf{99.2\%} of
+CPU time. Profile duration: 25.593\,s. Single-threaded, purely compute-bound.
+
+\subsubsection{Collatz OMP (16 Threads) -- TBP Hotspot Analysis}
+
+\begin{table}[H]
+  \centering
+  \caption{Collatz OMP -- TBP Hottest Functions (CPU\_TIME)}
+  \label{tab:amd_collatz_omp_tbp}
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lrl}
+    \toprule
+    \textbf{Function} & \textbf{CPU\_TIME (s)} & \textbf{Module} \\
+    \midrule
+    collatz\_sequence\_count & 56.0800 & collatz-seq-omp \\
+    main.\_omp\_fn.0         &  0.3160 & collatz-seq-omp \\
+    libgomp (OMP runtime)    &  0.0860 & libgomp.so.1.0.0 \\
+    \midrule
+    \textbf{Total Process}   & \textbf{56.4900} & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent\textbf{Inference:} The aggregate CPU time across all 16 threads is
+56.49\,s, but profile wall-clock duration is only \textbf{4.559\,s} --- confirming
+parallel execution. The OMP runtime overhead (libgomp) accounts for only 0.086\,s
+(0.15\%), indicating efficient thread management. Number of threads: 16.
+
+%---------- Terminal Profiling ----------
+\subsection{Terminal Profiling (\texttt{/usr/bin/time -v})}
+
+\begin{table}[H]
+  \centering
+  \caption{AMD Terminal Profiling -- MatMul}
+  \label{tab:amd_time_matmul}
+  \setlength{\tabcolsep}{8pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lr}
+    \toprule
+    \textbf{Metric} & \textbf{Value} \\
+    \midrule
+    Wall-Clock Time            & 1.95\,s \\
+    User Time                  & 1.94\,s \\
+    System Time                & 0.00\,s \\
+    CPU Utilisation             & 99\% \\
+    Maximum RSS                & 4{,}716\,KB \\
+    Minor Page Faults          & 817 \\
+    Major Page Faults          & 0 \\
+    Voluntary Ctx Switches     & 1 \\
+    Involuntary Ctx Switches   & 32 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{AMD Terminal Profiling -- Collatz Serial}
+  \label{tab:amd_time_collatz_serial}
+  \setlength{\tabcolsep}{8pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lr}
+    \toprule
+    \textbf{Metric} & \textbf{Value} \\
+    \midrule
+    Wall-Clock Time            & 23.86\,s \\
+    User Time                  & 23.85\,s \\
+    System Time                & 0.00\,s \\
+    CPU Utilisation             & 99\% \\
+    Maximum RSS                & 1{,}364\,KB \\
+    Minor Page Faults          & 72 \\
+    Major Page Faults          & 0 \\
+    Voluntary Ctx Switches     & 1 \\
+    Involuntary Ctx Switches   & 408 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{AMD Terminal Profiling -- Collatz OMP (16 Threads)}
+  \label{tab:amd_time_collatz_omp}
+  \setlength{\tabcolsep}{8pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lr}
+    \toprule
+    \textbf{Metric} & \textbf{Value} \\
+    \midrule
+    Wall-Clock Time            & 17.96\,s \\
+    User Time                  & 273.97\,s \\
+    System Time                & 0.66\,s \\
+    CPU Utilisation             & 1528\% \\
+    Maximum RSS                & 2{,}104\,KB \\
+    Minor Page Faults          & 117 \\
+    Major Page Faults          & 0 \\
+    Voluntary Ctx Switches     & 16 \\
+    Involuntary Ctx Switches   & 19{,}469 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%---------- Summary ----------
+\subsection{Summary Comparison Table}
+
+\begin{table}[H]
+  \centering
+  \caption{AMD Profiling -- Cross-Program Comparison}
+  \label{tab:amd_summary}
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Metric} & \textbf{MatMul} & \textbf{Collatz Serial}
+        & \textbf{Collatz OMP} \\
+    \midrule
+    Wall-Clock Time     & 1.95\,s   & 23.86\,s  & 17.96\,s \\
+    User Time           & 1.94\,s   & 23.85\,s  & 273.97\,s \\
+    CPU Utilisation      & 99\%      & 99\%      & 1528\% \\
+    Hotspot Function    & classic\_multiply 99.5\%
+        & collatz\_seq 99.2\% & collatz\_seq (16 thr.) \\
+    Maximum RSS         & 4{,}716\,KB & 1{,}364\,KB & 2{,}104\,KB \\
+    Invol.\ Ctx Switches & 32       & 408       & 19{,}469 \\
+    Classification      & Compute-bound & Compute-bound & Compute-bound \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%==========================================================
+\section{Deep Inference Analysis -- AMD (Ryzen 9 6900HS)}
+%==========================================================
+\input{deep_inference_amd.tex}
+
+%==========================================================
+\section{Methodological Differences: Mac vs.\ AMD}
+%==========================================================
+
+The teacher's assignment brief specifies ``Execute sample programs given in
+documentation/package and draw inferences'' for AMD/Intel processors, while no
+equivalent instruction existed for Mac (Apple Silicon). This section documents
+the \textbf{methodological differences} between the Mac and AMD profiling
+workflows, and explains why different approaches were used on each platform.
+
+\subsection{Why Xcode Instruments on Mac}
+
+Neither Intel VTune nor AMD uProf supports Apple Silicon (ARM64) --- these tools
+are x86-only. Apple provides its own native performance profiler:
+\textbf{Instruments}, bundled with Xcode. Instruments exposes Apple's proprietary
+hardware performance monitoring counters (PMCs) through three key templates:
+
+\begin{itemize}
+  \item \textbf{Time Profiler:} Statistical CPU sampling (analogous to AMD uProf TBP
+        and \texttt{perf record}).
+  \item \textbf{CPU Counters -- CPU Bottleneck Analysis:} Classifies cycles into
+        Useful, Instruction Processing, Instruction Delivery, and Discarded.
+  \item \textbf{CPU Counters -- L1D Miss \& Discarded Sampling:} Directly counts
+        cache misses, TLB misses, and branch mispredictions via hardware PMCs.
+\end{itemize}
+
+Since no ``documentation/package'' exists for Mac profiling, three \textbf{custom
+programs} were written specifically to demonstrate distinct microarchitectural
+behaviours (compute-bound, cache-friendly, and memory-bound), rather than using
+vendor-supplied samples.
+
+\subsection{Key Differences at a Glance}
+
+\begin{table}[H]
+  \centering
+  \caption{Methodological Comparison: Mac vs.\ AMD}
+  \label{tab:method_diff}
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{lXX}
+    \toprule
+    \textbf{Aspect} & \textbf{Mac (Apple Silicon M1)} & \textbf{AMD (Ryzen 9 6900HS)} \\
+    \midrule
+    Profiling Tool &
+        Xcode Instruments (GUI trace viewer) &
+        AMD uProf -- AMDuProfCLI (command-line) \\
+    \addlinespace
+    Programs Used &
+        Custom-written: Bubble Sort, Merge Sort, Linked List Traversal &
+        Vendor-bundled: AMDTClassicMatMul, CollatzSequence (AMD uProf package) \\
+    \addlinespace
+    Profiling Modes &
+        Time Profiler + CPU Counters (Bottleneck, L1D Miss, Discarded) &
+        Time-Based Profiling (TBP) + \texttt{/usr/bin/time -v} \\
+    \addlinespace
+    Data Output &
+        GUI screenshots \& Instruments trace files &
+        CSV reports from AMDuProfCLI \\
+    \addlinespace
+    Compiler &
+        Apple Clang, \texttt{-O0 -g} &
+        GCC (g++/gcc), Makefile defaults \\
+    \addlinespace
+    Execution &
+        Local (native macOS) &
+        Remote via SSH \\
+    \addlinespace
+    Terminal Profiling &
+        \texttt{/usr/bin/time -l} (macOS: includes instructions\_retired, cycles\_elapsed) &
+        \texttt{/usr/bin/time -v} (Linux: wall time, user/sys, RSS, ctx switches) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Why Different Programs Were Used}
+
+The assignment asks to ``execute sample programs given in documentation/package.''
+On AMD, the uProf installation at \texttt{/opt/AMDuProf\_5.2-606/Examples/}
+provides ready-made sample programs (MatMul, Collatz, CollectAllCounters) designed
+to demonstrate the profiler's capabilities. These bundled examples were used as-is,
+fulfilling the assignment requirement directly.
+
+On Mac, no vendor-supplied ``package'' of sample C programs exists for Instruments.
+Therefore, three custom programs were designed to cover the three fundamental
+microarchitectural bottleneck categories:
+\begin{itemize}
+  \item Bubble Sort $\to$ branch misprediction (Discarded bottleneck)
+  \item Merge Sort $\to$ cache-efficient baseline (low bottleneck across all categories)
+  \item Linked List $\to$ memory stalls (Instruction Processing bottleneck)
+\end{itemize}
+
+\noindent This custom approach actually provides \emph{richer} insight, as the
+programs were specifically crafted to produce maximally contrasting profiling
+signatures, whereas vendor samples are designed to showcase tool features.
+
+\subsection{What macOS \texttt{/usr/bin/time -l} Provides That Linux Does Not}
+
+A key methodological difference is the terminal profiling output:
+
+\begin{itemize}
+  \item \textbf{macOS} \texttt{/usr/bin/time -l} reports hardware counters directly:
+        \texttt{instructions\_retired} and \texttt{cycles\_elapsed}, enabling IPC
+        calculation ($\text{IPC} = \text{instructions} / \text{cycles}$) without any
+        additional profiling tool. This is why the Mac section includes IPC analysis.
+  \item \textbf{Linux} \texttt{/usr/bin/time -v} reports wall-clock time, user/system
+        split, RSS, page faults, and context switches --- but does \emph{not} expose
+        hardware instruction/cycle counters. CPU utilisation percentage
+        ($\text{User} + \text{System}) / \text{Wall}$) is available instead.
+\end{itemize}
+
+\noindent Both tools complement the respective profilers: Instruments + \texttt{time -l}
+on Mac and AMDuProfCLI + \texttt{time -v} on AMD together provide comprehensive
+performance visibility on each platform.
+
+%==========================================================
+\section{Conclusion}
+%==========================================================
+
+This experiment profiled sample programs across \textbf{two architectures} ---
+Apple Silicon M1 (ARM64, Xcode Instruments) and AMD Ryzen~9 6900HS (x86\_64,
+AMD uProf) --- to study compute-bound, memory-bound, and parallelised workload
+characteristics.
+
+The core findings are:
+
+\begin{itemize}
+  \item \textbf{Bubble sort is dominated by branch mispredictions} (Mac).
+        With $\sim$1.01 billion mispredicted conditional branches, the Discarded
+        Bottleneck consumed 31.31\% of all cycles. The \texttt{if (arr[j] > arr[j+1])}
+        comparison on random data is fundamentally unpredictable, costing $\sim$14
+        cycles per misprediction on Firestorm.
+
+  \item \textbf{Merge sort is the fastest despite not being $O(N)$} (Mac).
+        At 9.20\,ms (vs.\ 29.10\,ms for linked list), merge sort's sequential access
+        pattern allows the M1's hardware prefetcher to keep L1D fed, achieving only
+        26{,}737 L1D load misses --- 139$\times$ fewer than bubble sort.
+
+  \item \textbf{Linked list traversal is memory-bound, not compute-bound} (Mac).
+        The 50.55\% Instruction Processing Bottleneck proves the CPU backend was stalled
+        waiting for data. Random pointer chasing defeats both the prefetcher and the TLB.
+
+  \item \textbf{$O(N)$ can be slower than $O(N \log N)$} when cache misses dominate.
+        The linked list's 29.10\,ms vs merge sort's 9.20\,ms is the hallmark result:
+        algorithmic complexity alone does not determine real-world performance.
+
+  \item \textbf{MatMul is compute-bound with cache-stress characteristics} (AMD).
+        The classic i-j-k loop order causes column-wise access of
+        \texttt{matrix\_b[k][j]}, stressing the Ryzen~9's 32\,KB L1D cache.
+        \texttt{classic\_multiply\_matrices()} consumes 99.5\% of CPU time.
+
+  \item \textbf{OpenMP parallelism achieves 1.33$\times$ speedup with 16 threads} (AMD).
+        The Collatz OMP run demonstrates the gap between theoretical and practical
+        parallelism: SMT resource sharing, shared variable contention, and 19{,}469
+        involuntary context switches limit scalability despite excellent per-thread load
+        balancing ($<$5\% variation in thread CPU times).
+
+  \item \textbf{Xcode Instruments and AMD uProf provide complementary views.}
+        Instruments exposes Apple's hardware PMCs (bottleneck classification, L1D misses,
+        branch mispredictions) through a rich GUI, while AMD uProf's CLI-based TBP
+        provides efficient hotspot identification suitable for remote profiling via SSH.
+\end{itemize}
+
+%==========================================================
+\end{document}
+
